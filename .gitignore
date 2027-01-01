@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+desktop.ini
+*.apk
+*.aab
+*.keystore
+*.jks
+.env
+.env.*
