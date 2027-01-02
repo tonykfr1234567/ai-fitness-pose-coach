@@ -462,7 +462,7 @@ export async function evaluatePostWorkoutCheckin({
     baseline?.baselinePhotoDataUrl ||
     baseline?.originalDataUrl ||
     baseline?.dataUrl ||
-    generateDemoPersonDataUrl('baseline');
+    (await generateDemoPersonDataUrl('baseline'));
 
   const simPhotoUrl =
     baseline?.simulatedDataUrl ||
@@ -470,7 +470,7 @@ export async function evaluatePostWorkoutCheckin({
     baseline?.annotatedPreviewDataUrl ||
     basePhotoUrl;
 
-  const finalPostPhotoUrl = postPhotoDataUrl || generateDemoPersonDataUrl('postworkout');
+  const finalPostPhotoUrl = postPhotoDataUrl || (await generateDemoPersonDataUrl('postworkout'));
 
   const baseWeightKg = Number(
     (
@@ -715,9 +715,45 @@ export function renderWeightTrendChart(
   ctx.save();
   ctx.scale(dpr, dpr);
 
-  // 1. 畫布深色卡片背景
-  ctx.fillStyle = '#0f172a';
-  drawRoundedRect(ctx, 0, 0, cssW, cssH, 14);
+  // 1. 依目前主題（奶油白 Bento 或深夜純黑）自動選擇高質感硬體圖表配色
+  const isDark =
+    typeof document !== 'undefined' &&
+    document.documentElement?.getAttribute('data-theme') === 'dark';
+
+  const palette = isDark
+    ? {
+        bg: '#141417',
+        grid: 'rgba(255, 255, 255, 0.08)',
+        axisText: '#A1A1AA',
+        legendText: '#E4E4E7',
+        expectedLine: '#FB923C',
+        expectedAreaTop: 'rgba(251, 146, 60, 0.16)',
+        expectedAreaBot: 'rgba(251, 146, 60, 0.0)',
+        expectedLabel: '#FDBA74',
+        actualLine: '#10B981',
+        actualRing: '#141417',
+        tagBg: '#18181B',
+        tagBorder: 'rgba(16, 185, 129, 0.55)',
+        tagText: '#34D399'
+      }
+    : {
+        bg: '#FFFFFF',
+        grid: 'rgba(15, 23, 42, 0.07)',
+        axisText: '#6B7280',
+        legendText: '#374151',
+        expectedLine: '#F97316',
+        expectedAreaTop: 'rgba(249, 115, 22, 0.13)',
+        expectedAreaBot: 'rgba(249, 115, 22, 0.0)',
+        expectedLabel: '#EA580C',
+        actualLine: '#059669',
+        actualRing: '#FFFFFF',
+        tagBg: '#ECFDF5',
+        tagBorder: 'rgba(5, 150, 105, 0.35)',
+        tagText: '#047857'
+      };
+
+  ctx.fillStyle = palette.bg;
+  drawRoundedRect(ctx, 0, 0, cssW, cssH, 16);
   ctx.fill();
 
   const weeks = Math.max(1, Math.round(Number(targetWeeks) || 8));
@@ -798,8 +834,8 @@ export function renderWeightTrendChart(
   ctx.font = '600 12px system-ui, -apple-system, sans-serif';
   ctx.textBaseline = 'middle';
 
-  // 青色虛線圖例
-  ctx.strokeStyle = '#22d3ee';
+  // 活力橘虛線圖例（預期體重軌跡）
+  ctx.strokeStyle = palette.expectedLine;
   ctx.lineWidth = 2.2;
   ctx.setLineDash([5, 4]);
   ctx.beginPath();
@@ -807,21 +843,21 @@ export function renderWeightTrendChart(
   ctx.lineTo(42, 20);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = '#cbd5e1';
+  ctx.fillStyle = palette.legendText;
   ctx.fillText('預期體重軌跡', 48, 20);
 
-  // 翠綠實線圖例
-  ctx.strokeStyle = '#10b981';
+  // 精準翠綠實線圖例（練後實測體重）
+  ctx.strokeStyle = palette.actualLine;
   ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.moveTo(142, 20);
   ctx.lineTo(166, 20);
   ctx.stroke();
-  ctx.fillStyle = '#10b981';
+  ctx.fillStyle = palette.actualLine;
   ctx.beginPath();
   ctx.arc(154, 20, 3.5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#cbd5e1';
+  ctx.fillStyle = palette.legendText;
   ctx.fillText('練後實測體重', 172, 20);
 
   // 3. 繪製水平格線與 Y 軸刻度
@@ -830,14 +866,14 @@ export function renderWeightTrendChart(
   for (let i = 0; i <= gridSteps; i += 1) {
     const val = yMin + ((yMax - yMin) * i) / gridSteps;
     const py = toY(val);
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.strokeStyle = palette.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(padLeft, py);
     ctx.lineTo(padLeft + plotW, py);
     ctx.stroke();
 
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = palette.axisText;
     ctx.textAlign = 'right';
     ctx.fillText(`${val.toFixed(1)}`, padLeft - 8, py);
   }
@@ -847,19 +883,19 @@ export function renderWeightTrendChart(
   const xStep = weeks > 10 ? 2 : 1;
   for (let w = 0; w <= weeks; w += xStep) {
     const px = toX(w);
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = palette.axisText;
     ctx.fillText(w === 0 ? '起點' : `W${w}`, px, padTop + plotH + 18);
   }
   if (weeks % xStep !== 0) {
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = palette.axisText;
     ctx.fillText(`W${weeks}`, toX(weeks), padTop + plotH + 18);
   }
 
-  // 5. 繪製「預期體重軌跡（青色虛線）」與柔和面積底色
+  // 5. 繪製「預期體重軌跡（活力橘虛線）」與柔和面積底色
   if (expectedPoints.length >= 2) {
     const areaGrad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-    areaGrad.addColorStop(0, 'rgba(34, 211, 238, 0.15)');
-    areaGrad.addColorStop(1, 'rgba(34, 211, 238, 0.0)');
+    areaGrad.addColorStop(0, palette.expectedAreaTop);
+    areaGrad.addColorStop(1, palette.expectedAreaBot);
 
     ctx.fillStyle = areaGrad;
     ctx.beginPath();
@@ -869,7 +905,7 @@ export function renderWeightTrendChart(
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = '#22d3ee';
+    ctx.strokeStyle = palette.expectedLine;
     ctx.lineWidth = 2.4;
     ctx.setLineDash([6, 5]);
     ctx.beginPath();
@@ -888,15 +924,15 @@ export function renderWeightTrendChart(
     [firstPt, lastPt].forEach((pt, i) => {
       const px = toX(pt.xWeek);
       const py = toY(pt.weight);
-      ctx.fillStyle = '#0f172a';
-      ctx.strokeStyle = '#22d3ee';
+      ctx.fillStyle = palette.bg;
+      ctx.strokeStyle = palette.expectedLine;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(px, py, 4, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#67e8f9';
+      ctx.fillStyle = palette.expectedLabel;
       ctx.font = '600 11px system-ui, -apple-system, sans-serif';
       ctx.textAlign = i === 0 ? 'left' : 'right';
       ctx.fillText(
@@ -909,7 +945,7 @@ export function renderWeightTrendChart(
 
   // 6. 繪製「每次練後實測體重（翠綠實線與資料點數值標籤）」
   if (actualPoints.length >= 2) {
-    ctx.strokeStyle = '#10b981';
+    ctx.strokeStyle = palette.actualLine;
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -926,12 +962,12 @@ export function renderWeightTrendChart(
       const px = toX(pt.xWeek);
       const py = toY(pt.weight);
 
-      ctx.fillStyle = '#10b981';
+      ctx.fillStyle = palette.actualLine;
       ctx.beginPath();
       ctx.arc(px, py, pt.isOrigin ? 4 : 5.2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#ecfdf5';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = palette.actualRing;
+      ctx.lineWidth = 1.8;
       ctx.stroke();
 
       if (!pt.isOrigin) {
@@ -942,21 +978,21 @@ export function renderWeightTrendChart(
         const tagX = clamp(px - tw / 2, padLeft, padLeft + plotW - tw);
         const tagY = py - 26 < padTop - 6 ? py + 9 : py - 26;
 
-        ctx.fillStyle = 'rgba(6, 78, 59, 0.92)';
+        ctx.fillStyle = palette.tagBg;
         drawRoundedRect(ctx, tagX, tagY, tw, th, 6);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(16, 185, 129, 0.7)';
+        ctx.strokeStyle = palette.tagBorder;
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        ctx.fillStyle = '#a7f3d0';
+        ctx.fillStyle = palette.tagText;
         ctx.textAlign = 'center';
         ctx.fillText(tagText, tagX + tw / 2, tagY + th / 2 + 0.5);
       }
       void idx;
     });
   } else {
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
+    ctx.fillStyle = palette.axisText;
     ctx.font = '500 11.5px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText('完成練後拍照與體重打卡後，將自動疊加實測體重曲線', padLeft + plotW, padTop + 12);

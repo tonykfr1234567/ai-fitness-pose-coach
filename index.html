@@ -1,12 +1,23 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#050a14">
+  <meta name="theme-color" id="metaThemeColor" content="#F3F4F6">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="健身姿勢教練">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ai_fitness_coach_theme_v21');
+        var theme = saved === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('metaThemeColor');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#09090B' : '#F3F4F6');
+      } catch (e) {}
+    })();
+  </script>
   <meta name="description" content="跨平台智慧健身姿勢教練 v2.1（Android APK ＋ iOS App / PWA 雙平台）：結合身高體重與標準組數處方、訓練前預期成果模擬照、One-Euro Filter 33 點即時骨架姿勢校正、目標肌群發光圖與練後拍照體重三方驗收。">
   <title>智慧健身姿勢教練 v2.1｜處方組數・成果模擬・One-Euro 骨架調姿勢・練後三方驗收</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -30,6 +41,9 @@
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" id="btnToggleTheme" class="btn btn-icon-pill btn-sm" aria-label="切換奶油白與深夜純黑主題" title="切換主題（奶油白 / 深夜純黑）">
+          <span id="themeToggleIcon">🌙</span>
+        </button>
         <button type="button" id="btnHeaderSaveGoogle" class="btn btn-outline btn-sm" aria-label="存個人設定檔到 Google 雲端硬碟" title="存個人設定檔到 Google 雲端硬碟">
           ☁️ <span class="btn-label-hide-xs">存到 Google</span>
         </button>
@@ -40,7 +54,7 @@
           📦 <span class="btn-label-hide-xs">雙平台安裝</span>
         </button>
         <button type="button" id="btnOpenAiSettings" class="btn btn-secondary btn-sm" aria-label="開啟 AI 引擎與隱私設定">
-          ⚙️ <span class="btn-label-hide-xs">AI 引擎設定</span>
+          ⚙️ <span class="btn-label-hide-xs">引擎設定</span>
         </button>
       </div>
       <input type="file" id="inputGoogleRestoreFile" accept=".json,application/json" class="sr-only">
@@ -70,69 +84,32 @@
   <div id="globalToast" class="global-toast hidden" role="status" aria-live="polite"></div>
 
   <main class="app-main">
-    <!-- ==================== 步驟 ①：處方＆標準組數設定 ==================== -->
+    <!-- ==================== 步驟 ①：3 秒極簡開練 Bento 首屏 ＋ 進階設定抽屜 ==================== -->
     <section id="panel-step-1" class="step-panel active" role="tabpanel" aria-labelledby="tab-step-1" data-step-panel="1">
-      <!-- v2 OLED 運動英雄首卡（融入 Nano Banana 2 高質感背景圖＋快速狀態膠囊） -->
-      <div class="hero-spotlight-card">
-        <img src="./assets/hero-banner.png" alt="AI 即時骨架姿勢分析視覺背景" class="hero-bg-img" width="1280" height="720">
-        <div class="hero-scrim" aria-hidden="true"></div>
-        <div class="hero-content">
-          <div class="hero-pill-row">
-            <span class="hero-chip chip-emerald">⚡ One-Euro Filter 33 點防抖骨架</span>
-            <span class="hero-chip chip-cyan">📱 Android APK ＋ iOS App / PWA 雙平台</span>
-            <span class="hero-chip chip-slate">🔒 照片 100% 留存本機</span>
-          </div>
-          <h2 class="hero-headline">精準組數處方・體態模擬・即時角度校正・練後三方驗收</h2>
-          <p class="hero-sub">結合開源 MediaPipe 骨架追蹤、自適應低延遲平滑濾波與遲滯計次演算法，從設定標準組數到練後拍照體重比對一站閉環。</p>
-          <div class="hero-quick-capsules">
-            <div class="quick-capsule">
-              <span class="qc-label">目前鎖定動作</span>
-              <strong id="heroQuickExercise" class="qc-value">槓鈴背深蹲</strong>
-            </div>
-            <div class="quick-capsule">
-              <span class="qc-label">標準組數處方</span>
-              <strong id="heroQuickSetsReps" class="qc-value">3 組 × 10 下</strong>
-            </div>
-            <div class="quick-capsule">
-              <span class="qc-label">預期達標體重</span>
-              <strong id="heroQuickWeight" class="qc-value">75.0 → 73.4 kg</strong>
-            </div>
-          </div>
-          <div class="hero-cta-row">
-            <button type="button" id="btnHeroQuickPose" class="btn btn-primary btn-sm">
-              ▶️ 直接體驗即時骨架教練
-            </button>
-            <button type="button" id="btnHeroApkGuide" class="btn btn-outline btn-sm">
-              📱 Android APK ＋ iOS App / PWA 安裝指引
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- v2.1 極簡 3 秒快速啟動卡（不用先選器材，直接開相機由 AI 自動判斷動作並糾正姿勢） -->
+      <!-- 首屏核心：極簡留白 3 秒開練 Bento 卡片（身高＋體重＋4 級強度膠囊＋AffectUI 曜石黑主按鈕） -->
       <div id="quickStartCard" class="card quick-start-card">
         <div class="quick-start-head">
-          <div>
-            <span class="quick-badge">⚡ 3 秒極簡開始・不用先選器材！</span>
-            <h2 class="quick-title">填身高體重＋點強度 → 一鍵開相機 AI 自動判斷動作</h2>
+          <div class="quick-title-stack">
+            <span class="quick-badge">⚡ 3 秒極簡開練・不用先選器材</span>
+            <h2 class="quick-title">填身高體重，直接開相機讓 AI 判斷動作</h2>
           </div>
           <span id="quickRxBadge" class="pill-badge pill-emerald">自動配好：4 組 × 10 下</span>
         </div>
 
         <div class="quick-body-grid">
           <div class="quick-hw-row">
-            <div class="field-group">
+            <div class="field-group bento-input-tile">
               <label for="quickHeightCm">身高（cm）</label>
               <input type="number" id="quickHeightCm" min="120" max="230" step="1" value="176" inputmode="numeric">
             </div>
-            <div class="field-group">
+            <div class="field-group bento-input-tile">
               <label for="quickWeightKg">體重（kg）</label>
               <input type="number" id="quickWeightKg" min="30" max="220" step="0.1" value="75.0" inputmode="decimal">
             </div>
           </div>
 
           <div class="quick-intensity-block">
-            <span class="quick-sub-label">選擇強度（自動配好標準組數與休息秒數）</span>
+            <span class="quick-sub-label">選擇強度（自動配置標準組數與組間休息）</span>
             <div id="quickIntensityPills" class="quick-intensity-pills" role="radiogroup" aria-label="3 秒極簡訓練強度選擇">
               <button type="button" class="quick-int-pill" data-quick-intensity="light" aria-checked="false">
                 <strong>輕鬆</strong><span>3組×12下</span>
@@ -167,7 +144,56 @@
         </div>
       </div>
 
-      <div id="advancedPrescriptionAnchor" class="panel-intro-banner">
+      <!-- 首屏極簡硬體精準摘要 Bento 3 格小工具（輕盈數據一眼掌握） -->
+      <div class="bento-mini-strip">
+        <div class="bento-mini-widget">
+          <span class="qc-label">目前動作規範</span>
+          <strong id="heroQuickExercise" class="qc-value">槓鈴背深蹲</strong>
+        </div>
+        <div class="bento-mini-widget">
+          <span class="qc-label">標準組數處方</span>
+          <strong id="heroQuickSetsReps" class="qc-value">3 組 × 10 下</strong>
+        </div>
+        <div class="bento-mini-widget">
+          <span class="qc-label">預期達標體重</span>
+          <strong id="heroQuickWeight" class="qc-value">75.0 → 73.4 kg</strong>
+        </div>
+      </div>
+
+      <!-- 進階處方、手動器材選擇、發光目標肌群圖與體重預覽（預設收合讓首屏極致留白，一鍵展開保留全部完整功能） -->
+      <details id="advancedPrescriptionDrawer" class="bento-drawer mt-md">
+        <summary class="bento-drawer-summary">
+          <div class="drawer-summary-left">
+            <span class="drawer-summary-title">⚙️ 進階處方微調・6 大器材手動選擇・目標肌群與體重預覽</span>
+            <span class="drawer-summary-sub">點此展開自訂週數、鎖定組數、檢視活動圓環、發力肌群圖與名詞小抄</span>
+          </div>
+          <span class="drawer-chevron" aria-hidden="true">▾</span>
+        </summary>
+
+        <div class="bento-drawer-body">
+          <div class="hero-spotlight-card">
+            <img src="./assets/hero-banner.png" alt="AI 即時骨架姿勢分析視覺背景" class="hero-bg-img" width="1280" height="720">
+            <div class="hero-scrim" aria-hidden="true"></div>
+            <div class="hero-content">
+              <div class="hero-pill-row">
+                <span class="hero-chip chip-emerald">⚡ One-Euro Filter 33 點防抖骨架</span>
+                <span class="hero-chip chip-cyan">📱 Android APK ＋ iOS App / PWA 雙平台</span>
+                <span class="hero-chip chip-slate">🔒 照片 100% 留存本機</span>
+              </div>
+              <h2 class="hero-headline">精準組數處方・體態模擬・即時角度校正・練後三方驗收</h2>
+              <p class="hero-sub">結合開源 MediaPipe 骨架追蹤、自適應低延遲平滑濾波與遲滯計次演算法，從設定標準組數到練後拍照體重比對一站閉環。</p>
+              <div class="hero-cta-row">
+                <button type="button" id="btnHeroQuickPose" class="btn btn-primary btn-sm">
+                  ▶️ 直接體驗即時骨架教練
+                </button>
+                <button type="button" id="btnHeroApkGuide" class="btn btn-outline btn-sm">
+                  📱 Android APK ＋ iOS App / PWA 安裝指引
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="advancedPrescriptionAnchor" class="panel-intro-banner">
         <div class="intro-main">
           <h2>步驟 ①：設定身高、體重、訓練強度與標準組數處方</h2>
           <p>輸入你的基本體態與目標週期，系統會自動換算標準組數、每組次數、建議負重與預期體重變化曲線，也可手動鎖定你要挑戰的組數與次數。</p>
@@ -397,6 +423,8 @@
           </div>
         </div>
       </div>
+        </div>
+      </details>
     </section>
 
     <!-- ==================== 步驟 ②：拍基準照＆模擬成果 ==================== -->
@@ -635,8 +663,9 @@
           <button type="button" id="btnSwitchFacing" class="btn btn-outline btn-sm">
             🔄 切換前後鏡頭
           </button>
-          <button type="button" id="btnToggleVoice" class="btn btn-outline btn-sm" aria-pressed="false">
-            🔊 語音教練：關
+          <button type="button" id="btnToggleVoice" class="btn btn-outline btn-sm voice-toggle-btn" aria-pressed="false">
+            <span class="voice-btn-text">🔊 語音教練：關</span>
+            <span class="voice-eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
           </button>
           <button type="button" id="btnResetSession" class="btn btn-ghost btn-sm">
             ↺ 重置組數
@@ -745,11 +774,11 @@
                 <strong id="statTargetAngleRange">起始 170° → 峰值 90°（±12°）</strong>
               </div>
             </div>
-            <!-- 即時關節角度波形迷你折線圖（Angle Sparkline） -->
+            <!-- 即時關節角度垂直刻度波形（Hardware Precision Vertical Bar-Tick Waveform） -->
             <div class="sparkline-wrap mt-sm">
               <div class="sparkline-header">
-                <span>📈 即時關節角度波形（近 60 幀）</span>
-                <span class="sparkline-band-tag">翠綠帶＝標準峰值區</span>
+                <span>📊 即時關節角度刻度波形（近 48 幀）</span>
+                <span class="sparkline-band-tag">翠綠刻度＝標準峰值區</span>
               </div>
               <canvas id="poseSparklineCanvas" width="440" height="86"></canvas>
             </div>

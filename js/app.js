@@ -245,6 +245,7 @@ function formatStructuredCaeHtml(rawText, fallbackObj = null) {
 const CATALOG = normalizeCatalog(EQUIPMENT_CATALOG);
 const INTENSITIES = normalizeIntensityList(INTENSITY_LEVELS);
 const LS_ENGINE_MODE_KEY = 'ai_fitness_coach_engine_mode_v1';
+const LS_THEME_KEY = 'ai_fitness_coach_theme_v21';
 
 const state = {
   currentStep: 1,
@@ -396,15 +397,16 @@ const els = {};
 
 function cacheElements() {
   const ids = [
-    'headerEngineBadge', 'btnHeaderSaveGoogle', 'btnHeaderRestoreGoogle', 'inputGoogleRestoreFile',
+    'headerEngineBadge', 'btnToggleTheme', 'themeToggleIcon',
+    'btnHeaderSaveGoogle', 'btnHeaderRestoreGoogle', 'inputGoogleRestoreFile',
     'btnInstallPwa', 'btnOpenAiSettings', 'globalToast',
     'tab-step-1', 'tab-step-2', 'tab-step-3', 'tab-step-4',
     'panel-step-1', 'panel-step-2', 'panel-step-3', 'panel-step-4',
     'mobileBottomNav',
-    // Step 1 + v2.1 3 秒極簡開始卡 + v2 Hero / Rings / Muscle Map
+    // Step 1 + v2.1 3 秒極簡開始卡 + 進階抽屜 + v2 Hero / Rings / Muscle Map
     'quickStartCard', 'quickRxBadge', 'quickHeightCm', 'quickWeightKg', 'quickIntensityPills',
     'btnQuickStartCamera', 'btnQuickSaveGoogle', 'btnQuickRestoreGoogle', 'btnScrollAdvanced',
-    'advancedPrescriptionAnchor',
+    'advancedPrescriptionDrawer', 'advancedPrescriptionAnchor',
     'heroQuickExercise', 'heroQuickSetsReps', 'heroQuickWeight', 'btnHeroQuickPose', 'btnHeroApkGuide',
     'ringStep1Sets', 'ringStep1Form', 'ringStep1Goal',
     'ringStep1SetsVal', 'ringStep1FormVal', 'ringStep1GoalVal', 'step1MuscleMap',
@@ -959,21 +961,70 @@ function renderTargetMuscleMap(container, exercise, compact = false) {
   `;
 }
 
+function getCurrentTheme() {
+  return document.documentElement?.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+
+function applyTheme(theme, persist = true) {
+  const next = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  const meta = document.getElementById('metaThemeColor');
+  if (meta) {
+    meta.setAttribute('content', next === 'dark' ? '#09090B' : '#F3F4F6');
+  }
+  if (els.themeToggleIcon) {
+    els.themeToggleIcon.textContent = next === 'dark' ? '☀️' : '🌙';
+  }
+  if (persist) {
+    try {
+      localStorage.setItem(LS_THEME_KEY, next);
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+  // 同步重繪 Canvas 元件配色
+  renderStep1MiniChart();
+  if (state.currentStep === 4) {
+    refreshTrendChartAndHistory();
+  }
+  if (els.poseSparklineCanvas) {
+    const ex = findExercise(state.profile.equipmentId, state.profile.exerciseId);
+    renderAngleSparkline(
+      els.poseSparklineCanvas,
+      state.poseEngine?._angleHistory || [],
+      ex?.targetAngles || null,
+      state.poseEngine?.currentFormScorePct ?? 95
+    );
+  }
+}
+
+function setVoiceToggleButtonUi(enabled) {
+  if (!els.btnToggleVoice) return;
+  els.btnToggleVoice.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+  const labelEl = els.btnToggleVoice.querySelector('.voice-btn-text');
+  if (labelEl) {
+    labelEl.textContent = enabled ? '🔊 語音教練：開' : '🔊 語音教練：關';
+  } else {
+    els.btnToggleVoice.textContent = enabled ? '🔊 語音教練：開' : '🔊 語音教練：關';
+  }
+}
+
 function renderAngleSparkline(canvas, angleHistory = [], targetAngles = null, formScorePct = 95) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const w = canvas.width || 440;
   const h = canvas.height || 86;
+  const isDark = getCurrentTheme() === 'dark';
 
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#050b16';
+  ctx.fillStyle = isDark ? '#18181B' : '#F8FAFC';
   ctx.fillRect(0, 0, w, h);
 
   const minAng = 30;
   const maxAng = 185;
-  const padL = 32;
-  const padR = 14;
+  const padL = 30;
+  const padR = 10;
   const padT = 8;
   const padB = 10;
   const plotW = w - padL - padR;
@@ -983,12 +1034,12 @@ function renderAngleSparkline(canvas, angleHistory = [], targetAngles = null, fo
     return padT + ((maxAng - clamped) / (maxAng - minAng)) * plotH;
   };
 
-  // 水平參考虛線 (180 / 120 / 60)
   ctx.save();
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  // 水平參考細線 (170° / 110° / 50°)
+  ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.07)';
   ctx.lineWidth = 1;
-  ctx.font = '600 10px system-ui, sans-serif';
-  ctx.fillStyle = '#64748b';
+  ctx.font = '600 9.5px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+  ctx.fillStyle = isDark ? '#71717A' : '#6B7280';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   for (const tick of [170, 110, 50]) {
@@ -1000,15 +1051,19 @@ function renderAngleSparkline(canvas, angleHistory = [], targetAngles = null, fo
     ctx.fillText(`${tick}°`, padL - 5, y);
   }
 
-  // 目標峰值安全帶（翠綠半透明水平帶）
+  // 水平目標峰值安全刻度區帶（翠綠柔和帶＋精準虛線）
+  let peakLo = null;
+  let peakHi = null;
   if (targetAngles && Number.isFinite(targetAngles.peakDeg)) {
     const tol = Number(targetAngles.toleranceDeg) || 14;
-    const yTop = yOf(targetAngles.peakDeg + tol);
-    const yBot = yOf(targetAngles.peakDeg - tol);
-    ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+    peakLo = targetAngles.peakDeg - tol;
+    peakHi = targetAngles.peakDeg + tol;
+    const yTop = yOf(peakHi);
+    const yBot = yOf(peakLo);
+    ctx.fillStyle = isDark ? 'rgba(16, 185, 129, 0.14)' : 'rgba(5, 150, 105, 0.10)';
     ctx.fillRect(padL, Math.min(yTop, yBot), plotW, Math.max(4, Math.abs(yBot - yTop)));
-    ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
-    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = isDark ? 'rgba(52, 211, 153, 0.55)' : 'rgba(5, 150, 105, 0.5)';
+    ctx.setLineDash([3, 3]);
     const yPeak = yOf(targetAngles.peakDeg);
     ctx.beginPath();
     ctx.moveTo(padL, yPeak);
@@ -1017,49 +1072,57 @@ function renderAngleSparkline(canvas, angleHistory = [], targetAngles = null, fo
     ctx.setLineDash([]);
   }
 
-  // 繪製最近 60 幀平滑折線
-  const pts = Array.isArray(angleHistory) && angleHistory.length >= 2
-    ? angleHistory
-    : [{ angle: targetAngles?.startDeg ?? 170 }, { angle: targetAngles?.startDeg ?? 170 }];
+  // 高質感等距垂直條狀波形刻度尺（48 條圓頭硬體刻度柱，對標穿戴式裝置儀表）
+  const BARS = 48;
+  const slotW = plotW / BARS;
+  const barW = Math.max(2.4, slotW * 0.54);
+  const rawPts = Array.isArray(angleHistory) ? angleHistory.slice(-BARS) : [];
+  const startOffset = BARS - rawPts.length;
+  const baseLineY = padT + plotH;
 
-  const lineColor = formScorePct < 70 ? '#f87171' : formScorePct < 82 ? '#fbbf24' : '#22d3ee';
-  const count = pts.length;
-  const xOf = (i) => padL + (i / Math.max(1, count - 1)) * plotW;
+  const drawPillBar = (x, y, bw, bh, fill) => {
+    const r = Math.min(bw * 0.5, bh * 0.5);
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + bw, y, x + bw, y + bh, r);
+    ctx.arcTo(x + bw, y + bh, x, y + bh, r);
+    ctx.arcTo(x, y + bh, x, y, r);
+    ctx.arcTo(x, y, x + bw, y, r);
+    ctx.closePath();
+    ctx.fill();
+  };
 
-  // 柔和漸層填色
-  const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
-  grad.addColorStop(0, `${lineColor}44`);
-  grad.addColorStop(1, `${lineColor}00`);
+  const trackColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.06)';
+  const orangeColor = isDark ? '#FB923C' : '#F97316';
+  const emeraldColor = isDark ? '#10B981' : '#059669';
+  const roseColor = isDark ? '#FB7185' : '#E11D48';
 
-  ctx.beginPath();
-  pts.forEach((p, i) => {
-    const x = xOf(i);
-    const y = yOf(p.angle);
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-  ctx.strokeStyle = lineColor;
-  ctx.lineWidth = 2.4;
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  ctx.stroke();
+  for (let i = 0; i < BARS; i += 1) {
+    const x = padL + i * slotW + (slotW - barW) * 0.5;
+    // 極淡精密刻度背景槽
+    drawPillBar(x, padT + 2, barW, plotH - 2, trackColor);
 
-  // 填色區域
-  ctx.lineTo(xOf(count - 1), h - padB);
-  ctx.lineTo(xOf(0), h - padB);
-  ctx.closePath();
-  ctx.fillStyle = grad;
-  ctx.fill();
+    const dataIdx = i - startOffset;
+    if (dataIdx < 0) continue;
 
-  // 尾端發光點
-  const lastX = xOf(count - 1);
-  const lastY = yOf(pts[count - 1].angle);
-  ctx.beginPath();
-  ctx.arc(lastX, lastY, 4.2, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
-  ctx.shadowColor = lineColor;
-  ctx.shadowBlur = 10;
-  ctx.fill();
+    const deg = Number(rawPts[dataIdx]?.angle ?? targetAngles?.startDeg ?? 170);
+    const barTop = yOf(deg);
+    const barH = Math.max(5, baseLineY - barTop);
+
+    const inPeak = peakLo !== null && deg >= peakLo && deg <= peakHi;
+    const isLatest = i === BARS - 1;
+    let color = orangeColor;
+    if (formScorePct < 70 && isLatest) {
+      color = roseColor;
+    } else if (inPeak) {
+      color = emeraldColor;
+    }
+
+    ctx.globalAlpha = isLatest ? 1 : 0.45 + 0.52 * (i / Math.max(1, BARS - 1));
+    drawPillBar(x, barTop, barW, barH, color);
+  }
+  ctx.globalAlpha = 1;
   ctx.restore();
 }
 
@@ -1992,6 +2055,20 @@ function refreshTrendChartAndHistory() {
 /* ==================== 事件綁定與初始化 ==================== */
 
 function bindEvents() {
+  // 主題一鍵切換（奶油白 Bento ↔ 深夜純黑模式）
+  els.btnToggleTheme?.addEventListener('click', () => {
+    const next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+    applyTheme(next, true);
+    showToast(next === 'dark' ? '🌙 已切換至深夜純黑高對比模式' : '☀️ 已切換至極致清爽奶油白 Bento 模式', 2600);
+  });
+
+  // 進階抽屜展開時即時重繪體重曲線，確保高解析度畫布尺寸精準
+  els.advancedPrescriptionDrawer?.addEventListener('toggle', () => {
+    if (els.advancedPrescriptionDrawer.open) {
+      requestAnimationFrame(() => renderStep1MiniChart());
+    }
+  });
+
   // 頂部四步驟頁籤
   for (let i = 1; i <= 4; i += 1) {
     els[`tab-step-${i}`]?.addEventListener('click', () => switchStep(i));
@@ -2126,10 +2203,7 @@ function bindEvents() {
     unlockIosSpeechSynthesis();
     state.autoDetectMode = true;
     state.voiceEnabled = true;
-    if (els.btnToggleVoice) {
-      els.btnToggleVoice.setAttribute('aria-pressed', 'true');
-      els.btnToggleVoice.textContent = '🔊 語音教練：開';
-    }
+    setVoiceToggleButtonUi(true);
     updateAutoDetectButtonUi();
     switchStep(3);
     ensureInlineVideoAttrs(els.poseVideo);
@@ -2154,7 +2228,15 @@ function bindEvents() {
   });
 
   els.btnScrollAdvanced?.addEventListener('click', () => {
-    els.advancedPrescriptionAnchor?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (els.advancedPrescriptionDrawer) {
+      els.advancedPrescriptionDrawer.open = true;
+      requestAnimationFrame(() => {
+        renderStep1MiniChart();
+        els.advancedPrescriptionDrawer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    } else {
+      els.advancedPrescriptionAnchor?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   });
 
   // v2 英雄首卡快速按鈕
@@ -2429,8 +2511,7 @@ function bindEvents() {
   els.btnToggleVoice?.addEventListener('click', () => {
     unlockIosSpeechSynthesis();
     state.voiceEnabled = !state.voiceEnabled;
-    els.btnToggleVoice.setAttribute('aria-pressed', state.voiceEnabled ? 'true' : 'false');
-    els.btnToggleVoice.textContent = state.voiceEnabled ? '🔊 語音教練：開' : '🔊 語音教練：關';
+    setVoiceToggleButtonUi(state.voiceEnabled);
     syncStep3TargetAndRules();
   });
 
@@ -2961,10 +3042,13 @@ async function initApp() {
   renderIntensityCards();
   renderEquipmentSelectors();
   recomputeAndRenderPrescription();
-
-  // 載入歷史基準照與打卡紀錄（若舊版 IndexedDB 存的是舊漫畫小人示範圖，自動升級成真人感寫實示範照）
+  applyTheme(getCurrentTheme(), false);
+  setVoiceToggleButtonUi(state.voiceEnabled);
   preloadIdlePoseBackground();
   updateAutoDetectButtonUi();
+
+  // 立即綁定所有按鈕與互動事件（免等非同步圖檔解碼，確保 0ms 即時可點）
+  bindEvents();
 
   const savedBaseline = await AppStore.getBaseline().catch(() => null);
   state.checkins = (await AppStore.getCheckins().catch(() => [])) || [];
@@ -3019,7 +3103,6 @@ async function initApp() {
     }
   }
 
-  bindEvents();
   renderStep1MiniChart();
 
   // 註冊 PWA Service Worker（支援離線開啟）

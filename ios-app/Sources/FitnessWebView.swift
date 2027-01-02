@@ -18,10 +18,12 @@ private final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
 
 struct FitnessWebView: UIViewRepresentable {
     let url: URL
+    let isDarkTheme: Bool
     var onServerNeeded: (() -> Void)? = nil
+    var onThemeChange: ((Bool) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onServerNeeded: onServerNeeded)
+        Coordinator(onServerNeeded: onServerNeeded, onThemeChange: onThemeChange)
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -36,13 +38,26 @@ struct FitnessWebView: UIViewRepresentable {
 
         let contentController = WKUserContentController()
         contentController.add(WeakScriptMessageHandler(delegate: context.coordinator), name: "iosBridge")
+        let themeObserverJS = """
+        (function() {
+          function notifyTheme() {
+            var t = document.documentElement.getAttribute('data-theme') || 'light';
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.iosBridge) {
+              window.webkit.messageHandlers.iosBridge.postMessage({ action: 'setTheme', theme: t });
+            }
+          }
+          notifyTheme();
+          new MutationObserver(notifyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        })();
+        """
+        contentController.addUserScript(WKUserScript(source: themeObserverJS, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         config.userContentController = contentController
 
         let webView = WKWebView(frame: .zero, configuration: config)
-        let darkBackground = UIColor(red: 5.0 / 255.0, green: 10.0 / 255.0, blue: 20.0 / 255.0, alpha: 1.0)
+        let bgColor = backgroundColor(forDarkTheme: isDarkTheme)
         webView.isOpaque = false
-        webView.backgroundColor = darkBackground
-        webView.scrollView.backgroundColor = darkBackground
+        webView.backgroundColor = bgColor
+        webView.scrollView.backgroundColor = bgColor
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.allowsBackForwardNavigationGestures = true
         webView.uiDelegate = context.coordinator
@@ -55,16 +70,29 @@ struct FitnessWebView: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         context.coordinator.onServerNeeded = onServerNeeded
+        context.coordinator.onThemeChange = onThemeChange
+        let bgColor = backgroundColor(forDarkTheme: isDarkTheme)
+        webView.backgroundColor = bgColor
+        webView.scrollView.backgroundColor = bgColor
         context.coordinator.loadIfNeeded(url: url, in: webView)
+    }
+
+    private func backgroundColor(forDarkTheme dark: Bool) -> UIColor {
+        if dark {
+            return UIColor(red: 9.0 / 255.0, green: 9.0 / 255.0, blue: 11.0 / 255.0, alpha: 1.0)
+        }
+        return UIColor(red: 243.0 / 255.0, green: 244.0 / 255.0, blue: 246.0 / 255.0, alpha: 1.0)
     }
 
     final class Coordinator: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler {
         weak var webView: WKWebView?
         var onServerNeeded: (() -> Void)?
+        var onThemeChange: ((Bool) -> Void)?
         private var lastLoadedURL: URL?
 
-        init(onServerNeeded: (() -> Void)?) {
+        init(onServerNeeded: (() -> Void)?, onThemeChange: ((Bool) -> Void)?) {
             self.onServerNeeded = onServerNeeded
+            self.onThemeChange = onThemeChange
         }
 
         func loadIfNeeded(url: URL, in webView: WKWebView) {
@@ -160,6 +188,12 @@ struct FitnessWebView: UIViewRepresentable {
                 let title = (payload["title"] as? String) ?? "AI 健身姿勢教練報告"
                 handlePrintHtml(html: html, title: title)
 
+            case "setTheme":
+                let theme = (payload["theme"] as? String)?.lowercased() ?? "light"
+                DispatchQueue.main.async { [weak self] in
+                    self?.onThemeChange?(theme == "dark")
+                }
+
             default:
                 break
             }
@@ -254,6 +288,16 @@ struct FitnessWebView: UIViewRepresentable {
                 return
             }
             decisionHandler(.allow)
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            // 自動同步網頁當前 data-theme，確保 iPhone 狀態列與安全區底色 100% 協調
+            webView.evaluateJavaScript("document.documentElement.getAttribute('data-theme') || 'light'") { [weak self] result, _ in
+                guard let theme = result as? String else { return }
+                DispatchQueue.main.async {
+                    self?.onThemeChange?(theme.lowercased() == "dark")
+                }
+            }
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
