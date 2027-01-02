@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>Android APK・Windows クイックスタート：</strong>署名済み <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><code>AI-Fitness-Coach-v2.apk</code></a>（4.00 MB）を Android にインストール、または <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/archive/refs/heads/main.zip">Windows ZIP</a> を展開して <code>INSTALL.bat</code> をダブルクリック（<a href="#quick-start">導入ガイド</a>）。<br>
+  <strong>Android APK・Windows クイックスタート：</strong>署名済み <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><code>AI-Fitness-Coach-v2.1.0.apk</code></a>（4.26 MB）を Android にインストール、または <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/archive/refs/heads/main.zip">Windows ZIP</a> を展開して <code>INSTALL.bat</code> をダブルクリック（<a href="#quick-start">導入ガイド</a>）。<br>
   <strong>既存環境をご利用の方へ：</strong>GitHub の更新はインストール済みフォルダや APK を自動更新しません。<code>installer\UPDATE_FROM_REPO.bat</code> または最新の <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases">GitHub Releases</a> をご利用ください。
 </p>
 
@@ -30,7 +30,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.0.0%20ダウンロード%20(4.00%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Android APK v2.0.0" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.1.0%20ダウンロード%20(4.26%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Android APK v2.1.0" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa"><img src="https://img.shields.io/badge/iOS%20IPA%20(Unsigned)-v2.1.0%20(3.95%20MB)-111827?style=for-the-badge&logo=apple&logoColor=white" alt="Download iOS Unsigned IPA v2.1.0" /></a>
   <a href="https://tonykfr1234567.github.io/ai-fitness-pose-coach/"><img src="https://img.shields.io/badge/HTTPS%20PWA-ブラウザですぐ起動-06b6d4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="HTTPS PWA" /></a>
 </p>
 
@@ -60,6 +61,8 @@
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM_REPO.ps1
 ```
 
+> **iOS インストール（v2.1.0）**：未署名ネイティブ [`AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa`](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa)（3.95 MB, SHA-256 `80cca6972a4408b736f1a1490dc10acd81e826077fa8265a42609194a9c31252`）は Mac 不要で Windows の無料 Sideloadly / AltStore で個人 Apple ID 署名して導入可能。または iPhone Safari で HTTPS PWA を 3 秒でホーム画面に追加できます。
+
 ---
 
 ## 主な特長と定量指標
@@ -76,8 +79,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM
 <a id="quick-start"></a>
 ## クイックスタート
 
-### Android APK (v2.0.0)
-1. 署名済み APK をダウンロード：[**`AI-Fitness-Coach-v2.apk`（v2.0.0 · 4.00 MB）**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk)（SHA-256: `43f7d83c1f6b99c03dbc38b5906e92ce69a8331503da292107e4d328c5ccc187`）。
+### Android APK (v2.1.0)
+1. 署名済み APK をダウンロード：[**`AI-Fitness-Coach-v2.1.0.apk`（v2.1.0 · 4.26 MB）**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk)（SHA-256: `428eb3b151e37ba49f9885e6a8919a1cd60e4b53905cdea7bd23c3f447139ec9`）。
 2. Android 端末でインストール（「提供元不明のアプリ」を許可）し、カメラ権限を付与。PNG/CSV は `Downloads` に直接保存されます。
 
 ### HTTPS PWA (iPhone Safari / Android Chrome / Desktop)

@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>Android APK &amp; Windows 빠른 시작:</strong> 서명된 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><code>AI-Fitness-Coach-v2.apk</code></a>(4.00 MB)를 Android에 설치하거나 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/archive/refs/heads/main.zip">Windows ZIP</a> 압축 해제 후 <code>INSTALL.bat</code>을 더블클릭하세요(<a href="#quick-start">설치 안내</a>).<br>
+  <strong>Android APK &amp; Windows 빠른 시작:</strong> 서명된 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><code>AI-Fitness-Coach-v2.1.0.apk</code></a>(4.26 MB)를 Android에 설치하거나 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/archive/refs/heads/main.zip">Windows ZIP</a> 압축 해제 후 <code>INSTALL.bat</code>을 더블클릭하세요(<a href="#quick-start">설치 안내</a>).<br>
   <strong>기존 설치 사용자 안내:</strong> GitHub 코드 업데이트는 이미 설치된 로컬 폴더나 APK를 자동 갱신하지 않습니다. <code>installer\UPDATE_FROM_REPO.bat</code> 또는 최신 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases">GitHub Releases</a>를 이용하세요.
 </p>
 
@@ -30,7 +30,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.0.0%20다운로드%20(4.00%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Android APK v2.0.0" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.1.0%20다운로드%20(4.26%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Android APK v2.1.0" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa"><img src="https://img.shields.io/badge/iOS%20IPA%20(Unsigned)-v2.1.0%20(3.95%20MB)-111827?style=for-the-badge&logo=apple&logoColor=white" alt="Download iOS Unsigned IPA v2.1.0" /></a>
   <a href="https://tonykfr1234567.github.io/ai-fitness-pose-coach/"><img src="https://img.shields.io/badge/HTTPS%20PWA-웹에서%20바로%20실행-06b6d4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="HTTPS PWA" /></a>
 </p>
 
@@ -60,6 +61,8 @@
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM_REPO.ps1
 ```
 
+> **iOS 설치 안내 (v2.1.0)**: 미서명 네이티브 [`AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa`](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa) (3.95 MB, SHA-256 `80cca6972a4408b736f1a1490dc10acd81e826077fa8265a42609194a9c31252`)는 Mac 없이 Windows의 무료 Sideloadly / AltStore로 개인 Apple ID 서명 후 설치할 수 있으며, iPhone Safari에서 HTTPS PWA를 3초 만에 홈 화면에 추가할 수도 있습니다.
+
 ---
 
 ## 핵심 성과 및 정량 지표
@@ -76,8 +79,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM
 <a id="quick-start"></a>
 ## 빠른 시작
 
-### Android APK (v2.0.0)
-1. 서명된 APK 다운로드: [**`AI-Fitness-Coach-v2.apk` (v2.0.0 · 4.00 MB)**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk) (SHA-256: `43f7d83c1f6b99c03dbc38b5906e92ce69a8331503da292107e4d328c5ccc187`).
+### Android APK (v2.1.0)
+1. 서명된 APK 다운로드: [**`AI-Fitness-Coach-v2.1.0.apk` (v2.1.0 · 4.26 MB)**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk) (SHA-256: `428eb3b151e37ba49f9885e6a8919a1cd60e4b53905cdea7bd23c3f447139ec9`).
 2. Android에서 설치(출처를 알 수 없는 앱 허용) 후 카메라 권한을 승인하세요. PNG/CSV는 `Downloads` 폴더에 바로 저장됩니다.
 
 ### HTTPS PWA (iPhone Safari / Android Chrome / Desktop)

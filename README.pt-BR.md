@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>Início rápido Android APK e Windows:</strong> Baixe o APK assinado <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><code>AI-Fitness-Coach-v2.apk</code></a> (4,00 MB) para Android, ou extraia o <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/archive/refs/heads/main.zip">ZIP Windows</a> e clique duas vezes em <code>INSTALL.bat</code> (<a href="#quick-start">guia</a>).<br>
+  <strong>Início rápido Android APK e Windows:</strong> Baixe o APK assinado <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><code>AI-Fitness-Coach-v2.1.0.apk</code></a> (4,00 MB) para Android, ou extraia o <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/archive/refs/heads/main.zip">ZIP Windows</a> e clique duas vezes em <code>INSTALL.bat</code> (<a href="#quick-start">guia</a>).<br>
   <strong>Instalação existente:</strong> Atualizar o GitHub <em>não</em> atualiza automaticamente sua pasta local nem o APK — execute <code>installer\UPDATE_FROM_REPO.bat</code> ou baixe a última <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases">Release do GitHub</a>.
 </p>
 
@@ -30,7 +30,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.0.0%20Baixar%20(4.00%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Android APK v2.0.0" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.1.0%20Baixar%20(4.26%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Android APK v2.1.0" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa"><img src="https://img.shields.io/badge/iOS%20IPA%20(Unsigned)-v2.1.0%20(3.95%20MB)-111827?style=for-the-badge&logo=apple&logoColor=white" alt="Download iOS Unsigned IPA v2.1.0" /></a>
   <a href="https://tonykfr1234567.github.io/ai-fitness-pose-coach/"><img src="https://img.shields.io/badge/PWA%20HTTPS-Abrir%20agora-06b6d4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="HTTPS PWA" /></a>
 </p>
 
@@ -60,6 +61,8 @@
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM_REPO.ps1
 ```
 
+> **iOS Installation (v2.1.0)**: Download the unsigned native [`AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa`](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa) (3.95 MB, SHA-256 `80cca6972a4408b736f1a1490dc10acd81e826077fa8265a42609194a9c31252`) to sideload onto iPhone without a Mac using free Windows **Sideloadly / AltStore** with your personal Apple ID, or open the HTTPS PWA in **iPhone Safari** and tap *Share → Add to Home Screen* in 3 seconds.
+
 ---
 
 ## Destaques e métricas verificadas
@@ -76,8 +79,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM
 <a id="quick-start"></a>
 ## Início rápido
 
-### Android APK (v2.0.0)
-1. Baixe o APK assinado: [**`AI-Fitness-Coach-v2.apk` (v2.0.0 · 4,00 MB)**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk) (SHA-256: `43f7d83c1f6b99c03dbc38b5906e92ce69a8331503da292107e4d328c5ccc187`).
+### Android APK (v2.1.0)
+1. Baixe o APK assinado: [**`AI-Fitness-Coach-v2.1.0.apk` (v2.1.0 · 4,00 MB)**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk) (SHA-256: `428eb3b151e37ba49f9885e6a8919a1cd60e4b53905cdea7bd23c3f447139ec9`).
 2. Instale no Android (ative «Instalar apps desconhecidos») e permita o uso da câmera. PNGs e CSVs são salvos diretamente em `Downloads`.
 
 ### HTTPS PWA (iPhone Safari / Android Chrome / Desktop)

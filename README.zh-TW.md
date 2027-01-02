@@ -1,6 +1,6 @@
 <p align="center">
-  <strong>Android APK 與 Windows 快速開始：</strong>Android 手機直接下載已簽章的 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><code>AI-Fitness-Coach-v2.apk</code></a>（4.00 MB），或下載 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/archive/refs/heads/main.zip">Windows 專案 ZIP</a> 解壓後雙擊 <code>INSTALL.bat</code>（<a href="#快速開始">安裝指南</a>）。<br>
-  <strong>既有安裝更新提醒：</strong>更新 GitHub 原始碼<em>不會</em>自動更新你電腦或手機上已安裝的舊版程式——請執行 <code>installer\UPDATE_FROM_REPO.bat</code> 或前往 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases">GitHub Releases</a> 下載新版 APK（<a href="#常見問題-faq">更新說明</a>）。
+  <strong>Android ＋ iOS 雙平台與 Windows 快速開始（v2.1.0）：</strong>Android 直接下載已簽章的 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><code>AI-Fitness-Coach-v2.1.0.apk</code></a>（4.26 MB）；iPhone 可下載未簽章原生 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa"><code>AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa</code></a>（3.95 MB，免 Mac 用免費 Sideloadly／AltStore 裝入）或直接用 Safari 3 秒加入 <a href="https://tonykfr1234567.github.io/ai-fitness-pose-coach/">線上 HTTPS 主畫面</a>（<a href="#快速開始">安裝指南</a>）。<br>
+  <strong>既有安裝更新提醒：</strong>更新 GitHub 原始碼<em>不會</em>自動更新你電腦或手機上已安裝的舊版程式——請執行 <code>installer\UPDATE_FROM_REPO.bat</code> 或前往 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases">GitHub Releases</a> 下載新版安裝檔（<a href="#常見問題-faq">更新說明</a>）。
 </p>
 
 <p align="center">
@@ -23,21 +23,22 @@
   <img src="assets/app-icon.png" alt="AI 健身姿勢教練 v2 應用程式圖示" width="112" style="border-radius: 24px;" />
 </p>
 
-<h1 align="center">AI 健身姿勢教練 v2（AI Fitness Pose Coach）</h1>
+<h1 align="center">AI 健身姿勢教練 v2.1（AI Fitness Pose Coach）</h1>
 
 <p align="center">
-  <strong>處方組數鎖定 × 離線體態成果模擬 × MediaPipe 33 點一歐元防抖骨架校正 × 練後對齊拍照三方驗收——同時提供線上 HTTPS PWA 與免網路 Android 簽章 APK。</strong>
+  <strong>3 秒極簡開練 × AI 自動判斷動作 × 3D 斜側防透視 33 點骨架糾正 × 奶油白 Bento／深夜純黑雙主題 × 真人寫實示範與 Google 設定檔備份——同步提供 Android 簽章 APK、iOS 原生 IPA 與線上 HTTPS PWA。</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.0.0%20一鍵下載%20(4.00%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="一鍵下載 Android APK v2.0.0" /></a>
-  <a href="https://tonykfr1234567.github.io/ai-fitness-pose-coach/"><img src="https://img.shields.io/badge/線上%20HTTPS%20免安裝-立即開啟體驗-06b6d4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="立即開啟線上 HTTPS PWA" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.1.0%20一鍵下載%20(4.26%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="一鍵下載 Android APK v2.1.0" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa"><img src="https://img.shields.io/badge/iOS%20原生%20IPA%20(未簽章)-v2.1.0%20下載%20(3.95%20MB)-111827?style=for-the-badge&logo=apple&logoColor=white" alt="下載 iOS 未簽章 IPA v2.1.0" /></a>
+  <a href="https://tonykfr1234567.github.io/ai-fitness-pose-coach/"><img src="https://img.shields.io/badge/iPhone%20Safari%20免裝-3%20秒線上%20HTTPS-f97316?style=for-the-badge&logo=safari&logoColor=white" alt="立即開啟線上 HTTPS PWA" /></a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/支援平台-Android%20APK%20%7C%20iOS%20PWA%20%7C%20Windows%20%7C%20Web-0f172a?style=flat-square" alt="支援平台" />
-  <img src="https://img.shields.io/badge/姿勢引擎-MediaPipe%2033點%20%2B%20One--Euro%20濾波-0891b2?style=flat-square" alt="姿勢引擎" />
-  <img src="https://img.shields.io/badge/隱私架構-100%25%20本機%20IndexedDB%20零上傳-059669?style=flat-square" alt="隱私架構" />
+  <img src="https://img.shields.io/badge/支援平台-Android%20APK%20%7C%20iOS%20IPA%20%26%20PWA%20%7C%20Windows%20%7C%20Web-0f172a?style=flat-square" alt="支援平台" />
+  <img src="https://img.shields.io/badge/姿勢引擎-MediaPipe%2033點%203D%20%2B%20AI自動判動作-0891b2?style=flat-square" alt="姿勢引擎" />
+  <img src="https://img.shields.io/badge/隱私架構-100%25%20本機%20IndexedDB%20%2B%20Google備份-059669?style=flat-square" alt="隱私架構" />
   <img src="https://img.shields.io/badge/說明書-12%20國語言-6366f1?style=flat-square" alt="12 國語言" />
   <img src="https://img.shields.io/badge/授權-MIT-f59e0b?style=flat-square" alt="MIT 授權" />
 </p>
@@ -105,40 +106,50 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM
 
 | 圖示 | 核心優點 | 一句白話說明 |
 | :---: | :--- | :--- |
-| 📱 | **Android 簽章離線 APK ＋ 線上 HTTPS PWA** | Android 可直接安裝 `4.00 MB` 離線 APK（v1+v2+v3 簽章通過），iPhone 與電腦開 HTTPS 網址免裝秒用。 |
-| 🎯 | **一歐元防抖＋雙側自動擇優** | 靜止不動時骨架穩如泰山，快速發力時零拖影，側拍單邊被擋也能自動切換清晰側追蹤。 |
-| 🦴 | **互動式雙面目標肌群發光圖＋三圓環儀表** | 切換 6 大器材／9 項動作時，正背面人體圖即時點亮主發力（翠綠）與協同肌群（電光青）。 |
-| 📈 | **即時角度波形 Sparkline＋節拍條** | 邊練邊看近 60 幀角度曲線有沒有落進綠色安全帶，掌握離心／底停／向心節奏。 |
-| 🌙 | **OLED 極致暗黑玻璃介面＋手機拇指底欄** | 深邃 `#050a14` 省電護眼、高對比健身房大數字不跳動，手機端單手拇指就能順手切換 4 步驟。 |
+| 📱 | **Android 簽章 APK ＋ iOS 原生 IPA ＋ 線上 HTTPS** | Android 一鍵裝 `4.26 MB` 離線 APK（v1+v2+v3 簽章）；iPhone 免 Mac 可用 Sideloadly／AltStore 裝 `3.95 MB` 原生 `.ipa`，或用 Safari 3 秒加入主畫面永不過期。 |
+| 🤖 | **3 秒極簡開練 ＋ AI 自動判斷訓練動作** | 首屏只要填身高、體重、選強度，一按就開鏡頭！AI 自動偵測你正在練深蹲、伏地挺身、硬舉、肩推或彎舉，自動切安全角度與語音糾正。 |
+| 🎯 | **3D 斜側防透視 ＋ 一歐元防抖雙側擇優** | 加入 `worldLandmarks` 3D 斜側角度校正，手機擺斜側 `30°～60°` 也不誤判；靜止穩如泰山、快速發力零拖影。 |
+| 🎨 | **奶油白 Bento 觸覺美學 ＋ 深夜純黑一鍵切換** | 告別廉價紫青霓虹！預設清爽奶油白卡片＋純黑膠囊主按鈕＋48 條垂直刻度波形尺與懸浮毛玻璃底欄，右上角一鍵切純黑模式，並全面改用真人寫實示範圖（0 漫畫小人）。 |
+| ☁️ | **個人設定檔 1 秒備份／還原到 Google** | 免設定憑證即可把身高／體重／強度／打卡紀錄打包為 `AI_Fitness_Coach_Profile.json` 透過手機分享列秒存 Google 雲端硬碟 App，也支援選填個人 Google OAuth Client ID 直存。 |
 | 🔒 | **100% 本機隱私零上傳（IndexedDB）** | 不必註冊登入、無外部後台資料庫，全身照與體重全程存在你自己的裝置上。 |
-| 📤 | **PNG 圖卡＋CSV＋防切斷 PDF 三合一匯出** | 三方對比圖、原始 CSV 數據與完整 PDF 報告一鍵匯出，APK 版直存系統 `Downloads`。 |
+| 📤 | **PNG 圖卡＋CSV＋防切斷 PDF 三合一匯出** | Android 經 `MediaStore.Downloads` 直存下載夾，iOS 經原生 `iosBridge` 喚起系統分享與列印／另存 PDF。 |
 
 ---
 
 ## 快速開始
 
-### 方式 1：Android 手機直接安裝離線 APK（Android 用戶最推薦）
+### 方式 1：Android 手機直接安裝離線 APK（`v2.1.0`，Android 最推薦）
 
 1. 直接點下方連結下載官方簽章 Release 安裝檔：
-   - **一鍵下載 APK**：[**`AI-Fitness-Coach-v2.apk`（v2.0.0 · 4.00 MB）**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk)
-   - **SHA-256 雜湊校驗碼**：`43f7d83c1f6b99c03dbc38b5906e92ce69a8331503da292107e4d328c5ccc187`
-   - **套件與簽章規格**：`com.fitnesscoach.ai`（`versionCode=2`, `minSdk=26`, `targetSdk=34`，`apksigner verify` v1+v2+v3 三重簽章通過）。
-2. 在手機「下載」資料夾點開 `AI-Fitness-Coach-v2.apk`；若系統提示安全阻擋，點「設定 → 允許安裝未知應用程式」後按安裝。
+   - **一鍵下載 APK**：[**`AI-Fitness-Coach-v2.1.0.apk`（v2.1.0 · 4.26 MB）**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk)
+   - **SHA-256 雜湊校驗碼**：`428eb3b151e37ba49f9885e6a8919a1cd60e4b53905cdea7bd23c3f447139ec9`
+   - **套件與簽章規格**：`com.fitnesscoach.ai`（`versionCode=3`, `versionName=2.1.0`, `minSdk=26`, `targetSdk=34`，`apksigner verify` v1+v2+v3 三重簽章通過，完整打包 17 個最新 Web 資產）。
+2. 在手機「下載」資料夾點開 `AI-Fitness-Coach-v2.1.0.apk`；若系統提示安全阻擋，點「設定 → 允許安裝未知應用程式」後按安裝。
 3. 開啟 **AI健身姿勢教練** 並允許**相機權限**即可直接開練。匯出的三方對比 PNG 與 CSV 會直接存進手機的 **`Downloads`** 資料夾，PDF 會自動喚起 Android 原生列印／另存 PDF 畫面。
 
-### 方式 2：手機／電腦免安裝線上 HTTPS 版（iPhone Safari ＆ Android Chrome）
+### 方式 2：iPhone / iOS 雙方案（Safari 3 秒免重簽安裝，或免 Mac 裝原生 `.ipa`）
 
-不用開電腦、不用裝檔案，手機相機對準 QR Code 掃一下就能直接開前後鏡頭訓練：
+> **老實說在前面**：本次 `v2.1.0` 已於 GitHub Actions `macos-15`（Xcode 16）真實編出 ARM64 原生 SwiftUI **未簽章 `.ipa`**。因為蘋果規定未上架 App Store 的 `.ipa` 必須用個人 Apple ID 簽章才能裝進實機，iPhone 用戶有以下兩種免 Mac 的簡單裝法：
 
-- **專屬 HTTPS 線上直連網址**：[**`https://tonykfr1234567.github.io/ai-fitness-pose-coach/`**](https://tonykfr1234567.github.io/ai-fitness-pose-coach/)
+#### 裝法 2A：iPhone Safari 3 秒原生體驗（最推薦，免電腦、免每 7 天重簽！）
+1. 用 iPhone 相機掃描下方 QR Code，或直接用 **Safari** 打開 [**`https://tonykfr1234567.github.io/ai-fitness-pose-coach/`**](https://tonykfr1234567.github.io/ai-fitness-pose-coach/)。
+2. 點底部中央 **「分享」**（`↑`）→ 往下滑點 **「加入主畫面」** → **「新增」**。
+3. 桌面立刻出現 `180×180` 圓角圖示，打開就是全螢幕原生體驗（支援瀏海／動態島安全區、內嵌鏡頭、語音解鎖與 Service Worker 離線快取），完全不需每 7 天重簽。
+
+#### 裝法 2B：免 Mac 把原生 `.ipa` 裝進 iPhone（Windows 免費 Sideloadly ／ AltStore）
+1. 下載 Xcode 16 實編未簽章原生安裝包：
+   - **一鍵下載 iOS IPA**：[**`AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa`（v2.1.0 · 3.95 MB）**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa)
+   - **SHA-256 雜湊校驗碼**：`80cca6972a4408b736f1a1490dc10acd81e826077fa8265a42609194a9c31252`
+   - **規格說明**：`com.fitnesscoach.ai`（`v2.1.0 (3)`，ARM64 實編 Mach-O、內建零依賴 `LocalAssetServer` 本機伺服器與 `iosBridge` 原生分享／列印／狀態列主題連動）。
+2. 在 Windows 電腦安裝免費的 **[Sideloadly](https://sideloadly.io/)** 或 **[AltStore](https://altstore.io/)**（需先裝蘋果官網版 iTunes／iCloud），用 USB 線接上 iPhone。
+3. 把 `AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa` 拖進 Sideloadly，輸入自己的個人 **Apple ID** 進行本機簽章並按 **Start**（免費 Apple ID 有效 7 天可隨時重簽，付費開發者帳號有效 1 年）。
+4. 裝完後到 iPhone「設定 → 一般 → VPN 與裝置管理」點自己的 Apple ID 按 **「信任」**，即可直接點開桌面 **AI健身姿勢教練** 原生 App！
 
 <p align="center">
-  <img src="assets/mobile-https-qrcode.svg" alt="手機掃碼直接開啟 AI 健身姿勢教練 v2 HTTPS 安全網址" width="320" />
+  <img src="assets/mobile-https-qrcode.svg" alt="手機掃碼直接開啟 AI 健身姿勢教練 v2.1 HTTPS 安全網址" width="320" />
 </p>
 
-- **iPhone（Safari）**：點底部「分享」→ **「加入主畫面」** →「新增」，就能全螢幕像原生 App 一樣離線秒開。
 - **Android（Chrome）**：點右上角「`⋮`」→ **「加到主畫面／安裝應用程式」**。
-- *系統限制老實說*：iOS 原生 `.ipa` 封裝與簽章需 macOS + Xcode + Apple 開發者憑證，因此 iPhone 用戶使用上方的 HTTPS PWA 加入主畫面就是最完整、免過期且支援相機的方案。
 
 ### 方式 3：Windows 電腦雙擊一鍵啟動
 
@@ -300,12 +311,12 @@ v2 參考 12 個 GitHub 標竿開源專案（以下皆為透過 GitHub API 實�
 
 ## 端到端實測數據與簽章驗證
 
-於 **2027-01-01** 完成無頭 Chromium（桌面 `1440×900 @2x` ＋ 手機 `440×956 @3x`）四階段閉環實測與 Android SDK Build-Tools `34.0.0` 獨立簽章驗收：
+於 **2027-01-02（v2.1.0）** 完成無頭 Playwright（iPhone 16 Pro Max `440×956 @3x` ＋ 桌面 `1440×900 @2x`）、GitHub Actions `macos-15`（Xcode 16）與 Android SDK Build-Tools `34.0.0` 雙平台獨立驗收：
 
-- **零錯誤與零跑版**：`0` Console Error、`0` Page Error、`0` HTTP 4xx/5xx 錯誤；桌面 4 步驟與手機 4 頁籤（`#mobileBottomNav` `440×70`）全部 **`overflowPx = 0`**。
-- **演算法與 100% 數學驗算**：`One-Euro・雙側加權` 正常運作，即時 Angle Sparkline 實測繪製 `9,460` 個非零像素；畫面全部 `10` 組可見互補百分比加總嚴格等於 **`100.0%`**。
-- **三格式匯出實測通過**：三方合成圖卡 PNG（`1200px`）、CSV 下載（含完整訓練與體重歷史欄位）與防跨頁切斷 PDF（`table-header-group` ＋ `break-inside: avoid`）全數驗證通過。
-- **Android APK 簽章與逐檔雜湊核對**：`AI-Fitness-Coach-v2.apk`（`4,197,814` bytes／`4.00 MB`，SHA-256 `43f7d83c1f6b99c03dbc38b5906e92ce69a8331503da292107e4d328c5ccc187`）通過 `apksigner verify`（**v1 + v2 + v3 全過**），內含全部 12 個最新 Web 資產 SHA-256 與原始碼 100% 逐位元組吻合。
+- **iPhone 16 Pro Max 零錯誤與零跑版**：奶油白 Bento 預設模式與深夜純黑模式、`440×956` 全部 4 頁籤皆為 **`0` Console Error、`0` Page Error、`0` HTTP 4xx/5xx、`overflowPx = 0`**；`viewport-fit=cover`、`apple-touch-icon.png`（`180×180` 不透明 RGB）與 3 個 `<video>` 內嵌播放屬性全過。
+- **真人寫實圖、Google 同步與 AI 自動判動作實測**：3 張真人示範照（`demo-baseline.jpg`／`demo-postworkout.jpg`／`demo-squat-action.jpg`）皆回傳 HTTP 200（0 漫畫小人）；`google-sync.js` 往返測試與 `PoseCoachEngine` 自動動作分類單元測試通過；畫面全部 `10` 組可見互補百分比嚴格等於 **`100.0%`**。
+- **iOS 原生 IPA 實編驗收**：`AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa`（`4,137,161` bytes／`3.95 MB`，SHA-256 `80cca6972a4408b736f1a1490dc10acd81e826077fa8265a42609194a9c31252`）由 GitHub Actions `macos-15`（Xcode 16）實編綠燈通過，內含 ARM64 64-bit Mach-O 主程式與全部 `17/17` 最新 Web 資產。
+- **Android APK 簽章與逐檔核對**：`AI-Fitness-Coach-v2.1.0.apk`（`4,468,538` bytes／`4.26 MB`，SHA-256 `428eb3b151e37ba49f9885e6a8919a1cd60e4b53905cdea7bd23c3f447139ec9`，`versionCode=3`）通過 `apksigner verify`（**v1 + v2 + v3 全過**），完整內嵌全部 `17/17` 最新 Web 資產。
 
 ---
 

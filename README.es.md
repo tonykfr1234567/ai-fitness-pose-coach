@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>Inicio rápido Android APK y Windows:</strong> Descarga el APK firmado <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><code>AI-Fitness-Coach-v2.apk</code></a> (4,00 MB) para Android, o descomprime el <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/archive/refs/heads/main.zip">ZIP de Windows</a> y haz doble clic en <code>INSTALL.bat</code> (<a href="#quick-start">guía</a>).<br>
+  <strong>Inicio rápido Android APK y Windows:</strong> Descarga el APK firmado <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><code>AI-Fitness-Coach-v2.1.0.apk</code></a> (4,00 MB) para Android, o descomprime el <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/archive/refs/heads/main.zip">ZIP de Windows</a> y haz doble clic en <code>INSTALL.bat</code> (<a href="#quick-start">guía</a>).<br>
   <strong>Instalaciones existentes:</strong> Actualizar GitHub <em>no</em> actualiza automáticamente tu carpeta local ni tu APK — ejecuta <code>installer\UPDATE_FROM_REPO.bat</code> o instala el último <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases">GitHub Release</a>.
 </p>
 
@@ -30,7 +30,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.0.0%20Descargar%20(4.00%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Android APK v2.0.0" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.1.0%20Descargar%20(4.26%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Android APK v2.1.0" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa"><img src="https://img.shields.io/badge/iOS%20IPA%20(Unsigned)-v2.1.0%20(3.95%20MB)-111827?style=for-the-badge&logo=apple&logoColor=white" alt="Download iOS Unsigned IPA v2.1.0" /></a>
   <a href="https://tonykfr1234567.github.io/ai-fitness-pose-coach/"><img src="https://img.shields.io/badge/PWA%20HTTPS-Abrir%20ahora-06b6d4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="HTTPS PWA" /></a>
 </p>
 
@@ -60,6 +61,8 @@
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM_REPO.ps1
 ```
 
+> **iOS Installation (v2.1.0)**: Download the unsigned native [`AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa`](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa) (3.95 MB, SHA-256 `80cca6972a4408b736f1a1490dc10acd81e826077fa8265a42609194a9c31252`) to sideload onto iPhone without a Mac using free Windows **Sideloadly / AltStore** with your personal Apple ID, or open the HTTPS PWA in **iPhone Safari** and tap *Share → Add to Home Screen* in 3 seconds.
+
 ---
 
 ## Puntos clave y métricas verificadas
@@ -76,8 +79,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM
 <a id="quick-start"></a>
 ## Inicio rápido
 
-### Android APK (v2.0.0)
-1. Descarga el APK firmado: [**`AI-Fitness-Coach-v2.apk` (v2.0.0 · 4,00 MB)**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk) (SHA-256: `43f7d83c1f6b99c03dbc38b5906e92ce69a8331503da292107e4d328c5ccc187`).
+### Android APK (v2.1.0)
+1. Descarga el APK firmado: [**`AI-Fitness-Coach-v2.1.0.apk` (v2.1.0 · 4,00 MB)**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk) (SHA-256: `428eb3b151e37ba49f9885e6a8919a1cd60e4b53905cdea7bd23c3f447139ec9`).
 2. Instálalo en Android (habilita «Instalar apps desconocidas») y concede permiso de cámara. Los PNG y CSV se guardan directo en `Downloads`.
 
 ### HTTPS PWA (iPhone Safari / Android Chrome / Desktop)

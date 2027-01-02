@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>Android APK 与 Windows 快速开始：</strong>Android 手机直接下载已签名 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><code>AI-Fitness-Coach-v2.apk</code></a>（4.00 MB），或下载 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/archive/refs/heads/main.zip">Windows ZIP</a> 解压后双击 <code>INSTALL.bat</code>（<a href="#quick-start">安装指南</a>）。<br>
+  <strong>Android APK 与 Windows 快速开始：</strong>Android 手机直接下载已签名 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><code>AI-Fitness-Coach-v2.1.0.apk</code></a>（4.26 MB），或下载 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/archive/refs/heads/main.zip">Windows ZIP</a> 解压后双击 <code>INSTALL.bat</code>（<a href="#quick-start">安装指南</a>）。<br>
   <strong>已有安装更新提醒：</strong>更新 GitHub 源码<em>不会</em>自动更新已安装的本地文件夹或 APK —— 请运行 <code>installer\UPDATE_FROM_REPO.bat</code> 或前往 <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases">GitHub Releases</a> 获取最新版。
 </p>
 
@@ -30,7 +30,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.0.0%20一键下载%20(4.00%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Android APK v2.0.0" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.1.0%20一键下载%20(4.26%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Android APK v2.1.0" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa"><img src="https://img.shields.io/badge/iOS%20IPA%20(Unsigned)-v2.1.0%20(3.95%20MB)-111827?style=for-the-badge&logo=apple&logoColor=white" alt="Download iOS Unsigned IPA v2.1.0" /></a>
   <a href="https://tonykfr1234567.github.io/ai-fitness-pose-coach/"><img src="https://img.shields.io/badge/在线%20HTTPS%20免安装-立即体验-06b6d4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="HTTPS PWA" /></a>
 </p>
 
@@ -60,6 +61,8 @@
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM_REPO.ps1
 ```
 
+> **iOS 安装说明（v2.1.0）**：支持下载未签名原生 [`AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa`](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa)（3.95 MB，SHA-256 `80cca6972a4408b736f1a1490dc10acd81e826077fa8265a42609194a9c31252`），无需 Mac，可在 Windows 用免费 Sideloadly / AltStore 以个人 Apple ID 签名装入 iPhone；或直接用 iPhone Safari 打开 HTTPS 网址 3 秒添加到主屏幕（永不过期）。
+
 ---
 
 ## 核心亮点与量化指标（前因 → 对策 → 后果）
@@ -76,8 +79,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM
 <a id="quick-start"></a>
 ## 快速开始
 
-### Android APK (v2.0.0)
-1. 直接下载签名 APK：[**`AI-Fitness-Coach-v2.apk`（v2.0.0 · 4.00 MB）**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk)（SHA-256：`43f7d83c1f6b99c03dbc38b5906e92ce69a8331503da292107e4d328c5ccc187`，v1+v2+v3 签名已验证）。
+### Android APK (v2.1.0)
+1. 直接下载签名 APK：[**`AI-Fitness-Coach-v2.1.0.apk`（v2.1.0 · 4.26 MB）**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk)（SHA-256：`428eb3b151e37ba49f9885e6a8919a1cd60e4b53905cdea7bd23c3f447139ec9`，v1+v2+v3 签名已验证）。
 2. 在 Android 手机点击安装（如提示请开启「允许安装未知应用」），授权**相机权限**即可使用；导出的 PNG 与 CSV 自动保存至手机 `Downloads` 目录。
 
 ### HTTPS PWA (iPhone Safari / Android Chrome / Desktop)

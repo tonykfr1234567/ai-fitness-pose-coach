@@ -1,6 +1,6 @@
 <p align="center">
-  <strong>Android APK &amp; Windows quick start:</strong> Download signed <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><code>AI-Fitness-Coach-v2.apk</code></a> (4.00 MB) for Android, or grab the <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/archive/refs/heads/main.zip">Windows ZIP</a>, unzip, and double-click <code>INSTALL.bat</code> (<a href="#quick-start">setup guide</a>).<br>
-  <strong>Existing installation:</strong> Pushing updates to GitHub does <em>not</em> auto-update an already installed local folder or APK — run <code>installer\UPDATE_FROM_REPO.bat</code> or install the latest <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases">GitHub Release</a> (<a href="#faq">update FAQ</a>).
+  <strong>Dual-Platform Mobile &amp; Windows Quick Start (v2.1.0):</strong> Download signed Android <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><code>AI-Fitness-Coach-v2.1.0.apk</code></a> (4.26 MB), iOS unsigned <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa"><code>AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa</code></a> (3.95 MB, Mac-free install via Sideloadly/AltStore), or open the <a href="https://tonykfr1234567.github.io/ai-fitness-pose-coach/">Live HTTPS PWA</a> on iPhone Safari in 3 seconds (<a href="#quick-start">setup guide</a>).<br>
+  <strong>Existing installation:</strong> Pushing updates to GitHub does <em>not</em> auto-update an already installed local folder or mobile app — run <code>installer\UPDATE_FROM_REPO.bat</code> or install the latest <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases">GitHub Release</a> (<a href="#faq">update FAQ</a>).
 </p>
 
 <p align="center">
@@ -23,21 +23,22 @@
   <img src="assets/app-icon.png" alt="AI Fitness Pose Coach v2 Icon" width="112" style="border-radius: 24px;" />
 </p>
 
-<h1 align="center">AI Fitness Pose Coach v2</h1>
+<h1 align="center">AI Fitness Pose Coach v2.1</h1>
 
 <p align="center">
-  <strong>On-device AI workout prescription, physique preview, MediaPipe 33-point One-Euro posture correction &amp; 3-way post-workout verification — available as an HTTPS PWA and signed offline Android APK.</strong>
+  <strong>3-second quick-start AI posture coach with real-time automatic exercise detection, 3D oblique-angle MediaPipe 33-point coaching, photorealistic physique preview, tactile Bento light/dark UI &amp; Google profile backup — available as signed Android APK, native iOS IPA &amp; HTTPS PWA.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.0.0%20Download%20(4.00%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK v2.0.0" /></a>
-  <a href="https://tonykfr1234567.github.io/ai-fitness-pose-coach/"><img src="https://img.shields.io/badge/Live%20HTTPS%20PWA-Launch%20Now-06b6d4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Launch Live HTTPS PWA" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk"><img src="https://img.shields.io/badge/Android%20APK-v2.1.0%20Download%20(4.26%20MB)-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK v2.1.0" /></a>
+  <a href="https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa"><img src="https://img.shields.io/badge/iOS%20IPA%20(Unsigned)-v2.1.0%20Download%20(3.95%20MB)-111827?style=for-the-badge&logo=apple&logoColor=white" alt="Download iOS Unsigned IPA v2.1.0" /></a>
+  <a href="https://tonykfr1234567.github.io/ai-fitness-pose-coach/"><img src="https://img.shields.io/badge/iPhone%20Safari%20%2F%20Web-3s%20HTTPS%20PWA-f97316?style=for-the-badge&logo=safari&logoColor=white" alt="Launch Live HTTPS PWA" /></a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Android%20APK%20%7C%20iOS%20PWA%20%7C%20Windows%20%7C%20Web-0f172a?style=flat-square" alt="Platform" />
-  <img src="https://img.shields.io/badge/Pose%20Engine-MediaPipe%2033--Point%20%2B%20One--Euro%20Filter-0891b2?style=flat-square" alt="Pose Engine" />
-  <img src="https://img.shields.io/badge/Privacy-100%25%20On--Device%20IndexedDB-059669?style=flat-square" alt="Privacy" />
+  <img src="https://img.shields.io/badge/Platform-Android%20APK%20%7C%20iOS%20IPA%20%26%20PWA%20%7C%20Windows%20%7C%20Web-0f172a?style=flat-square" alt="Platform" />
+  <img src="https://img.shields.io/badge/Pose%20Engine-MediaPipe%2033--Point%203D%20%2B%20Auto--Detect-0891b2?style=flat-square" alt="Pose Engine" />
+  <img src="https://img.shields.io/badge/Privacy-100%25%20On--Device%20IndexedDB%20%2B%20Google%20Backup-059669?style=flat-square" alt="Privacy" />
   <img src="https://img.shields.io/badge/Docs-12%20Languages-6366f1?style=flat-square" alt="12 Languages" />
   <img src="https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square" alt="MIT License" />
 </p>
@@ -102,40 +103,50 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM
 
 | Icon | Advantage | Plain-English Benefit |
 | :---: | :--- | :--- |
-| 📱 | **Signed Android APK + Live HTTPS PWA** | Install `AI-Fitness-Coach-v2.apk` (4.00 MB, v1+v2+v3 signed) for offline gym use, or open the HTTPS PWA on iOS Safari / Android Chrome with zero setup. |
-| 🎯 | **One-Euro Anti-Jitter Skeleton Engine** | Rock-steady at rest and zero lag during explosive reps, eliminating false counts from camera noise. |
-| 🦴 | **Interactive Dual-Side Muscle Map + Activity Rings** | Switching equipment lights up primary (emerald) and secondary (cyan) muscle groups alongside 3 live progress rings. |
-| 📈 | **Live Angle Sparkline & Tempo Bar** | Watch your 60-frame joint angle curve against the green safety band and keep eccentric/pause/concentric tempo honest. |
-| 🔒 | **100% On-Device Privacy (`IndexedDB`)** | No login, no backend server, no photo uploads. Optional Gemini API key stays strictly in local browser storage. |
-| 📤 | **PNG Card + CSV + Print-Safe PDF Export** | Download 3-way progress cards, raw CSV logs, and page-break-safe PDF summaries directly to your phone or PC. |
-| ⚡ | **Zero-Dependency Windows Launcher** | Double-click `INSTALL.bat` on Windows — auto-checks Python 3 (installs via `winget` if missing) and opens `localhost:8765`. |
+| 📱 | **Signed Android APK + Native iOS IPA + HTTPS PWA** | Install `AI-Fitness-Coach-v2.1.0.apk` (4.26 MB) on Android, sideload `AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa` (3.95 MB) on iPhone via free Sideloadly/AltStore (no Mac needed), or add the HTTPS PWA on iPhone Safari in 3 seconds. |
+| 🤖 | **3-Second Quick Start + AI Auto Exercise Detection** | Just enter height, weight, and intensity — tap one button to open the camera; AI automatically detects which exercise you are performing and starts live voice/angle coaching. |
+| 🎯 | **3D Oblique-Angle + One-Euro Anti-Jitter Engine** | `worldLandmarks` 3D angle compensation prevents side-angle camera distortion; rock-steady at rest with zero lag during explosive reps. |
+| 🎨 | **Cream-White Tactile Bento + Pitch-Black Dark Mode** | Clean light Bento default with one-tap pure-black toggle, 48-bar vertical hardware equalizer waveform, photorealistic demo subjects (zero cartoons), and floating pill bottom nav. |
+| ☁️ | **1-Tap Google Cloud Profile Backup & Restore** | Save/restore height, weight, intensity, sets, and check-in history as `AI_Fitness_Coach_Profile.json` directly via Google Drive app share or optional personal OAuth Client ID. |
+| 🔒 | **100% On-Device Privacy (`IndexedDB`)** | No login, no backend server, no photo uploads. Optional Gemini API key / Google OAuth Client ID stay strictly in local browser storage. |
+| 📤 | **PNG Card + CSV + Print-Safe PDF Export** | Download 3-way progress cards, raw CSV logs, and page-break-safe PDF summaries via native Android `MediaStore`, iOS `iosBridge` Share Sheet, or desktop browser. |
 
 ---
 
 ## Quick Start
 
-### Option 1: Android Native Offline APK (Recommended for Android Phones)
+### Option 1: Android Native Offline APK (`v2.1.0`, Recommended for Android)
 
 1. Download the signed Release APK directly:
-   - **Direct APK Link**: [**`AI-Fitness-Coach-v2.apk` (v2.0.0 · 4.00 MB)**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.0.0/AI-Fitness-Coach-v2.apk)
-   - **SHA-256 Checksum**: `43f7d83c1f6b99c03dbc38b5906e92ce69a8331503da292107e4d328c5ccc187`
-   - **Signature Verified**: `apksigner verify` PASS (`v1 + v2 + v3`, RSA 2048-bit, `com.fitnesscoach.ai`, `minSdk 26`, `targetSdk 34`).
+   - **Direct APK Link**: [**`AI-Fitness-Coach-v2.1.0.apk` (v2.1.0 · 4.26 MB)**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0.apk)
+   - **SHA-256 Checksum**: `428eb3b151e37ba49f9885e6a8919a1cd60e4b53905cdea7bd23c3f447139ec9`
+   - **Signature Verified**: `apksigner verify` PASS (`v1 + v2 + v3`, RSA 2048-bit, `com.fitnesscoach.ai`, `versionCode=3`, `minSdk=26`, `targetSdk=34`, all 17 latest Web assets bundled).
 2. Tap the downloaded `.apk` file on your Android phone. If prompted, enable **"Install unknown apps"** for your browser/Files app and confirm installation.
 3. Open **AI健身姿勢教練**, grant **Camera** permission when prompted, and start training. Exported PNG cards and CSV files save directly into your phone's **`Downloads`** folder via native `MediaStore.Downloads`, and PDF export opens Android's native **Print / Save as PDF** dialog.
 
-### Option 2: Instant HTTPS PWA (iPhone Safari / Android Chrome / Desktop Browser)
+### Option 2: iPhone / iOS Native App (`.ipa` Mac-Free Install or 3-Second Safari PWA)
 
-No installation required — scan the QR code or open the live HTTPS URL directly:
+> **Honest iOS Note**: This Release includes a real Xcode 16 ARM64 compiled **unsigned `.ipa`**. Because Apple requires every `.ipa` installed outside the App Store to carry a personal or developer signature, you have two easy choices — neither requires a Mac:
 
-- **Live HTTPS App**: [**`https://tonykfr1234567.github.io/ai-fitness-pose-coach/`**](https://tonykfr1234567.github.io/ai-fitness-pose-coach/)
+#### Method 2A — 3-Second Native-Like Install via iPhone Safari (Fastest, Never Expires!)
+1. Scan the QR code below or open [**`https://tonykfr1234567.github.io/ai-fitness-pose-coach/`**](https://tonykfr1234567.github.io/ai-fitness-pose-coach/) in **iPhone Safari**.
+2. Tap the bottom **Share** button (`↑`) → **Add to Home Screen** → **Add**.
+3. Launch directly from your Home Screen with full-screen safe-area support, `180×180` opaque icon, inline camera coaching, voice unlock, and offline Service Worker caching — **zero 7-day re-signing needed**.
+
+#### Method 2B — Install Native SwiftUI `.ipa` on iPhone Without a Mac (Free Sideloadly / AltStore on Windows)
+1. Download the Xcode-compiled unsigned iOS package:
+   - **Direct IPA Link**: [**`AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa` (v2.1.0 · 3.95 MB)**](https://github.com/tonykfr1234567/ai-fitness-pose-coach/releases/download/v2.1.0/AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa)
+   - **SHA-256 Checksum**: `80cca6972a4408b736f1a1490dc10acd81e826077fa8265a42609194a9c31252`
+   - **Build Provenance**: Compiled on GitHub Actions `macos-15` (Xcode 16, ARM64 Mach-O `AIFitnessCoach`, `com.fitnesscoach.ai` v2.1.0 build 3, embedded `LocalAssetServer` + `iosBridge`).
+2. Install free **[Sideloadly](https://sideloadly.io/)** or **[AltStore](https://altstore.io/)** on Windows (with Apple iTunes / iCloud installed) and connect your iPhone via USB.
+3. Drag `AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa` into Sideloadly, enter your personal **Apple ID** to locally sign the app, and click **Start** (free Apple IDs automatically refresh every 7 days; paid Apple Developer accounts last 1 year).
+4. On iPhone, open **Settings → General → VPN & Device Management** → tap your Apple ID → **Trust**, then launch **AI健身姿勢教練**!
 
 <p align="center">
-  <img src="assets/mobile-https-qrcode.svg" alt="QR Code to launch AI Fitness Pose Coach v2 HTTPS PWA" width="320" />
+  <img src="assets/mobile-https-qrcode.svg" alt="QR Code to launch AI Fitness Pose Coach v2.1 HTTPS PWA" width="320" />
 </p>
 
-- **iPhone (Safari)**: Tap **Share** → **Add to Home Screen** → **Add** for full-screen offline access.
 - **Android (Chrome)**: Tap **`⋮` Menu** → **Add to Home screen / Install app**.
-- *Platform note*: Native iOS `.ipa` packaging requires macOS + Xcode + Apple Developer signing; on iOS, adding the HTTPS PWA to Home Screen delivers full-screen camera and offline functionality without App Store signing hurdles.
 
 ### Option 3: Windows Local One-Click Launcher
 
@@ -303,12 +314,12 @@ v2 was engineered by studying 12 leading open-source pose estimation, signal pro
 
 ## Verified Test Results
 
-End-to-end verification completed on **2027-01-01** using headless Chromium (`1440×900 @2x` desktop + `440×956 @3x` mobile) and Android SDK Build-Tools `34.0.0`:
+End-to-end verification completed on **2027-01-02 (v2.1.0)** using headless Playwright (`440×956 @3x` iPhone 16 Pro Max + `1440×900 @2x` desktop), GitHub Actions `macos-15` (Xcode 16), and Android SDK Build-Tools `34.0.0`:
 
-- **Browser & UI Stability**: `0` Console errors, `0` Page errors, `0` HTTP 4xx/5xx errors; `overflowPx = 0` across all 4 desktop views and all 4 mobile Bottom Tab views (`#mobileBottomNav` `440×70`).
-- **Algorithm & Metrics Audit**: One-Euro + Best-Side badge active; live Angle Sparkline verified (`9,460` non-zero rendered pixels); all `10` pairs of visible complementary percentages sum strictly to **`100.0%`**.
-- **Export Verification**: 3-way `1200px` PNG card generation, CSV download, and print-safe PDF layout (`table-header-group` + `break-inside: avoid`) all passed.
-- **Android APK Signature & Integrity**: `AI-Fitness-Coach-v2.apk` (`4,197,814` bytes / `4.00 MB`, SHA-256 `43f7d83c1f6b99c03dbc38b5906e92ce69a8331503da292107e4d328c5ccc187`) verified with `apksigner verify` (**v1 + v2 + v3 PASS**) and `12/12` embedded Web assets match source SHA-256 byte-for-byte.
+- **iPhone 16 Pro Max Mobile & UI Stability**: `0` Console errors, `0` Page errors, `0` HTTP 4xx/5xx errors; `overflowPx = 0` across all 4 mobile views (light Bento & pitch-black dark mode); `viewport-fit=cover`, `apple-touch-icon.png` (`180×180` opaque RGB, HTTP 200), and all 3 `<video>` elements (`playsinline webkit-playsinline muted`) verified.
+- **Photorealistic Demo & Metrics Audit**: All 3 photorealistic demo assets (`demo-baseline.jpg`, `demo-postworkout.jpg`, `demo-squat-action.jpg`) loaded HTTP 200 (zero cartoon placeholders); Google sync round-trip & `PoseCoachEngine` auto-detect unit tests PASS; all `10` pairs of visible complementary percentages sum strictly to **`100.0%`**.
+- **Native iOS IPA Verification**: `AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa` (`4,137,161` bytes / `3.95 MB`, SHA-256 `80cca6972a4408b736f1a1490dc10acd81e826077fa8265a42609194a9c31252`) compiled green on GitHub Actions `macos-15` (Xcode 16, ARM64 Mach-O verified) with all `17/17` Web assets embedded inside `Payload/AIFitnessCoach.app/WebAssets/`.
+- **Android APK Signature & Integrity**: `AI-Fitness-Coach-v2.1.0.apk` (`4,468,538` bytes / `4.26 MB`, SHA-256 `428eb3b151e37ba49f9885e6a8919a1cd60e4b53905cdea7bd23c3f447139ec9`, `versionCode=3`) verified with `apksigner verify` (**v1 + v2 + v3 PASS**) and all `17/17` embedded Web assets verified.
 
 ---
 
