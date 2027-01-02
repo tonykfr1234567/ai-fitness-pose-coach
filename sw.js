@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitness-pose-coach-v2';
+const CACHE_NAME = 'fitness-pose-coach-v2.1';
 
 const CORE_ASSETS = [
   './',
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './js/equipment-pose.js',
   './assets/icon.svg',
   './assets/app-icon.png',
+  './assets/apple-touch-icon.png',
   './assets/hero-banner.png'
 ];
 

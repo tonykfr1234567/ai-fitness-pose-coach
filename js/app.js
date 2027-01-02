@@ -282,8 +282,57 @@ const state = {
   baselineStream: null,
   postStream: null,
   deferredInstallPrompt: null,
-  toastTimer: null
+  toastTimer: null,
+  iosSpeechUnlocked: false
 };
+
+/* ==================== iOS WKWebView 原生橋接與語音權限解鎖 ==================== */
+
+function getIosBridge() {
+  const handler = typeof window !== 'undefined' ? window.webkit?.messageHandlers?.iosBridge : null;
+  return handler && typeof handler.postMessage === 'function' ? handler : null;
+}
+
+function utf8ToBase64(text) {
+  const bytes = new TextEncoder().encode(String(text ?? ''));
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin);
+}
+
+/**
+ * 於使用者點擊當下輕量觸發靜音空白語音，解鎖 iOS Safari / WKWebView 的 speechSynthesis 播放權限
+ */
+function unlockIosSpeechSynthesis() {
+  if (state.iosSpeechUnlocked) return;
+  if (
+    typeof window === 'undefined' ||
+    !('speechSynthesis' in window) ||
+    typeof SpeechSynthesisUtterance === 'undefined'
+  ) {
+    return;
+  }
+  try {
+    const utter = new SpeechSynthesisUtterance('');
+    utter.volume = 0;
+    utter.rate = 1;
+    window.speechSynthesis.speak(utter);
+    state.iosSpeechUnlocked = true;
+  } catch {
+    // 忽略部分瀏覽器環境不支援語音合成之例外
+  }
+}
+
+function ensureInlineVideoAttrs(videoEl) {
+  if (!videoEl) return;
+  videoEl.setAttribute('playsinline', '');
+  videoEl.setAttribute('webkit-playsinline', '');
+  videoEl.playsInline = true;
+  videoEl.muted = true;
+  videoEl.autoplay = true;
+}
 
 const els = {};
 
@@ -996,6 +1045,7 @@ async function startBaselineCamera() {
       audio: false
     });
     state.baselineStream = stream;
+    ensureInlineVideoAttrs(els.baselineVideo);
     els.baselineVideo.srcObject = stream;
     await els.baselineVideo.play();
     els.baselineCameraBox.classList.remove('hidden');
@@ -1573,6 +1623,7 @@ async function startPostCamera() {
       audio: false
     });
     state.postStream = stream;
+    ensureInlineVideoAttrs(els.postVideo);
     els.postVideo.srcObject = stream;
     await els.postVideo.play();
     els.postVideo.classList.remove('hidden');
@@ -1832,6 +1883,7 @@ function bindEvents() {
 
   // v2 英雄首卡快速按鈕
   els.btnHeroQuickPose?.addEventListener('click', () => {
+    unlockIosSpeechSynthesis();
     switchStep(3);
     const engine = ensurePoseEngine();
     syncStep3TargetAndRules();
@@ -2043,6 +2095,7 @@ function bindEvents() {
   });
 
   els.btnStartDemoPose?.addEventListener('click', async () => {
+    unlockIosSpeechSynthesis();
     const engine = ensurePoseEngine();
     await engine.init().catch(() => {});
     syncStep3TargetAndRules();
@@ -2052,6 +2105,8 @@ function bindEvents() {
   });
 
   els.btnStartCamera?.addEventListener('click', async () => {
+    unlockIosSpeechSynthesis();
+    ensureInlineVideoAttrs(els.poseVideo);
     const engine = ensurePoseEngine();
     try {
       await engine.init();
@@ -2082,6 +2137,7 @@ function bindEvents() {
   });
 
   els.btnToggleVoice?.addEventListener('click', () => {
+    unlockIosSpeechSynthesis();
     state.voiceEnabled = !state.voiceEnabled;
     els.btnToggleVoice.setAttribute('aria-pressed', state.voiceEnabled ? 'true' : 'false');
     els.btnToggleVoice.textContent = state.voiceEnabled ? '🔊 語音教練：開' : '🔊 語音教練：關';
@@ -2183,13 +2239,31 @@ function bindEvents() {
       showToast(`⬇️ 已透過 Android 儲存三方成果圖卡至下載資料夾（${fileName}）！`);
       return;
     }
-    const link = document.createElement('a');
-    link.download = fileName;
-    link.href = dataUrl;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    showToast('⬇️ 已下載三方比對成果圖卡 PNG！');
+    // iOS WKWebView 原生橋接：喚起 iOS Share Sheet 存入相簿或「檔案」App
+    const iosBridge = getIosBridge();
+    if (iosBridge) {
+      const base64 = dataUrl.split(',')[1] || '';
+      iosBridge.postMessage({
+        action: 'saveBase64File',
+        fileName,
+        mimeType: 'image/png',
+        base64
+      });
+      showToast(`📤 已喚起 iOS 原生分享選單（${fileName}），可直接存入相簿或「檔案」！`);
+      return;
+    }
+    try {
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast('⬇️ 已下載三方比對成果圖卡 PNG！');
+    } catch {
+      window.open(dataUrl, '_blank');
+      showToast('🖼️ 已開啟三方成果圖卡，請長按圖片選擇「加入照片」儲存！');
+    }
   });
 
   els.btnExportCsv?.addEventListener('click', () => exportCheckinsCsv());
@@ -2356,11 +2430,21 @@ function exportCheckinsCsv() {
 
   // Android APK 原生橋接：直存至系統 Downloads 資料夾
   if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64File === 'function') {
-    const bytes = new TextEncoder().encode(csvText);
-    let bin = '';
-    for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
-    window.AndroidBridge.saveBase64File(fileName, 'text/csv', btoa(bin));
+    window.AndroidBridge.saveBase64File(fileName, 'text/csv', utf8ToBase64(csvText));
     showToast(`📄 已透過 Android 匯出 ${rows.length} 筆 CSV 紀錄至下載資料夾！`);
+    return;
+  }
+
+  // iOS WKWebView 原生橋接：喚起 iOS Share Sheet 存入「檔案」App
+  const iosBridge = getIosBridge();
+  if (iosBridge) {
+    iosBridge.postMessage({
+      action: 'saveBase64File',
+      fileName,
+      mimeType: 'text/csv',
+      base64: utf8ToBase64(csvText)
+    });
+    showToast(`📄 已喚起 iOS 分享／儲存選單，匯出 ${rows.length} 筆 CSV 紀錄！`);
     return;
   }
 
@@ -2479,8 +2563,50 @@ function exportCheckinsPdfReport() {
 </body>
 </html>`;
 
+  // iOS WKWebView 原生橋接：喚起 UIPrintInteractionController 列印或另存 PDF
+  const iosBridge = getIosBridge();
+  if (iosBridge) {
+    iosBridge.postMessage({
+      action: 'printHtml',
+      title: 'AI 健身姿勢教練 — 訓練歷史與體重報告',
+      html
+    });
+    showToast('🖨️ 已喚起 iOS 原生列印介面（預覽時雙指放大或點分享即可另存 PDF）！');
+    return;
+  }
+
   const win = window.open('', '_blank', 'width=1100,height=760');
   if (!win) {
+    // 一般 iPhone Safari PWA standalone 模式可能封鎖 window.open，平滑改以隱藏 iframe 觸發列印
+    try {
+      const iframe = document.createElement('iframe');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+      const doc = iframe.contentWindow?.document;
+      if (doc) {
+        doc.open();
+        doc.write(html);
+        doc.close();
+        setTimeout(() => {
+          try {
+            iframe.contentWindow?.focus();
+            iframe.contentWindow?.print();
+          } finally {
+            setTimeout(() => iframe.remove(), 2000);
+          }
+        }, 350);
+        showToast('🖨️ 已開啟系統列印／另存 PDF 對話框！');
+        return;
+      }
+      iframe.remove();
+    } catch {
+      // ignore fallback error
+    }
     showToast('瀏覽器攔截了列印視窗，請允許彈出視窗後再點「匯出 PDF 報告」。');
     return;
   }

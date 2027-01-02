@@ -6,12 +6,13 @@
   <meta name="theme-color" content="#050a14">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="跨平台智慧健身姿勢教練 v2（PWA＋Android APK）：結合身高體重與標準組數處方、訓練前預期成果模擬照、One-Euro Filter 33 點即時骨架姿勢校正、目標肌群發光圖與練後拍照體重三方驗收。">
-  <title>智慧健身姿勢教練 v2｜處方組數・成果模擬・One-Euro 骨架調姿勢・練後三方驗收</title>
+  <meta name="apple-mobile-web-app-title" content="健身姿勢教練">
+  <meta name="description" content="跨平台智慧健身姿勢教練 v2.1（Android APK ＋ iOS App / PWA 雙平台）：結合身高體重與標準組數處方、訓練前預期成果模擬照、One-Euro Filter 33 點即時骨架姿勢校正、目標肌群發光圖與練後拍照體重三方驗收。">
+  <title>智慧健身姿勢教練 v2.1｜處方組數・成果模擬・One-Euro 骨架調姿勢・練後三方驗收</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./assets/app-icon.png">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
-  <link rel="apple-touch-icon" href="./assets/app-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
   <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
@@ -23,14 +24,14 @@
         <div class="brand-titles">
           <div class="brand-title-row">
             <h1 class="brand-name">智慧健身姿勢教練</h1>
-            <span class="version-pill">v2 PRO</span>
+            <span class="version-pill">v2.1 雙平台</span>
           </div>
           <span id="headerEngineBadge" class="engine-badge" title="目前運算引擎與隱私狀態">🟢 本機離線骨架＋體態雕塑（照片不外傳）</span>
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" id="btnInstallPwa" class="btn btn-outline btn-sm" aria-label="安裝或取得 Android APK">
-          📦 <span class="btn-label-hide-xs">APK / 安裝</span>
+        <button type="button" id="btnInstallPwa" class="btn btn-outline btn-sm" aria-label="安裝或取得 Android APK 與 iOS App">
+          📦 <span class="btn-label-hide-xs">雙平台安裝</span>
         </button>
         <button type="button" id="btnOpenAiSettings" class="btn btn-secondary btn-sm" aria-label="開啟 AI 引擎與隱私設定">
           ⚙️ <span class="btn-label-hide-xs">AI 引擎設定</span>
@@ -71,7 +72,7 @@
         <div class="hero-content">
           <div class="hero-pill-row">
             <span class="hero-chip chip-emerald">⚡ One-Euro Filter 33 點防抖骨架</span>
-            <span class="hero-chip chip-cyan">📦 支援 Android APK 離線版</span>
+            <span class="hero-chip chip-cyan">📱 Android APK ＋ iOS App / PWA 雙平台</span>
             <span class="hero-chip chip-slate">🔒 照片 100% 留存本機</span>
           </div>
           <h2 class="hero-headline">精準組數處方・體態模擬・即時角度校正・練後三方驗收</h2>
@@ -95,7 +96,7 @@
               ▶️ 直接體驗即時骨架教練
             </button>
             <button type="button" id="btnHeroApkGuide" class="btn btn-outline btn-sm">
-              📱 取得 Android APK / 安裝指引
+              📱 Android APK ＋ iOS App / PWA 安裝指引
             </button>
           </div>
         </div>
@@ -113,7 +114,7 @@
             <li><strong>身體質量指數（Body Mass Index，BMI）</strong>：用身高與體重評估目前體位是否落在標準範圍的基礎指標。</li>
             <li><strong>自覺運動強度（Rating of Perceived Exertion，RPE）</strong>：運動時自己感覺有多費力的 1～10 分量表，8 分代表做完該組大約還能再勉強多做 2 下。</li>
             <li><strong>最大肌力（One-Repetition Maximum，1RM）</strong>：在標準姿勢下最多只能舉起 1 下的最大重量，常用來換算適合你的建議訓練負重百分比。</li>
-            <li><strong>漸進式網頁應用程式（Progressive Web App，PWA）</strong>：免去應用商店下載，直接從瀏覽器加到手機或電腦桌面、斷網也能離線使用的網頁應用程式；另同步提供 Android APK 離線安裝包。</li>
+            <li><strong>漸進式網頁應用程式（Progressive Web App，PWA）</strong>：免去應用商店下載，直接從瀏覽器加到手機或電腦桌面、斷網也能離線使用的網頁應用程式；另同步提供 Android APK 與 iOS App（`.ipa`）雙平台離線安裝包。</li>
           </ul>
         </details>
       </div>
@@ -362,7 +363,7 @@
           <!-- 相機倒數自拍盒 -->
           <div id="baselineCameraBox" class="camera-capture-box hidden mt-md">
             <div class="camera-video-wrap">
-              <video id="baselineVideo" playsinline muted></video>
+              <video id="baselineVideo" playsinline webkit-playsinline muted autoplay></video>
               <div id="baselineCountdownOverlay" class="countdown-overlay hidden">3</div>
             </div>
             <div class="camera-btn-row mt-sm">
@@ -543,7 +544,7 @@
           </div>
 
           <div class="pose-viewport">
-            <video id="poseVideo" playsinline muted></video>
+            <video id="poseVideo" playsinline webkit-playsinline muted autoplay></video>
             <canvas id="poseCanvas" width="960" height="720"></canvas>
 
             <!-- 組間休息大字倒數遮罩 -->
@@ -758,7 +759,7 @@
 
           <!-- 取景與對齊舞台 -->
           <div id="postCaptureStage" class="post-capture-stage mt-sm">
-            <video id="postVideo" class="hidden" playsinline muted></video>
+            <video id="postVideo" class="hidden" playsinline webkit-playsinline muted autoplay></video>
             <img id="imgPostPreview" alt="今日練後實拍照預覽">
             <img id="imgGhostOverlay" class="ghost-overlay-img" alt="半透明基準照對齊輪廓" style="opacity: 0.35;">
             <span class="stage-badge">對齊基準肩線與站位可大幅提升體態比對精準度</span>
@@ -1041,8 +1042,9 @@
       <div class="modal-body">
         <p class="mb-sm">安裝後可全螢幕開啟、離線查看處方與體重趨勢，手機架在健身器材旁看角度更清楚：</p>
         <ul class="install-steps-list">
-          <li><strong>Android 原生離線 APK（最推薦）</strong>：可直接從本專案 GitHub Releases 下載已簽章的 <code>AI-Fitness-Coach-v2.apk</code> 安裝至手機，原生支援前後鏡頭即時骨架追蹤、離線開啟與本機 Downloads 匯出 PNG／CSV！</li>
-          <li><strong>iPhone / iPad（Safari）</strong>：點選瀏覽器底部的「<strong>分享</strong>」按鈕（方框向上箭頭）→ 往下滑點選「<strong>加入主畫面</strong>」→ 點右上角「新增」。</li>
+          <li><strong>Android 原生離線 APK</strong>：可從本專案 GitHub Releases 下載已簽章的 <code>AI-Fitness-Coach-v2.1.0.apk</code> 安裝至手機，原生支援前後鏡頭即時骨架追蹤、離線開啟與本機 Downloads 匯出 PNG／CSV。</li>
+          <li><strong>iPhone 原生 iOS App（.ipa）</strong>：可從 GitHub Releases 下載 <code>AI-Fitness-Coach-v2.1.0-iOS-unsigned.ipa</code>，於 Windows 以免費 Sideloadly 或 AltStore 透過個人 Apple ID 簽章安裝至 iPhone，支援原生存圖與列印 PDF。</li>
+          <li><strong>iPhone / iPad（Safari PWA 3 秒免電腦安裝）</strong>：點選 Safari 底部的「<strong>分享</strong>」按鈕（方框向上箭頭）→ 往下滑點選「<strong>加入主畫面</strong>」→ 點右上角「新增」，即可全螢幕離線使用。</li>
           <li><strong>Android 手機（Chrome PWA）</strong>：點選右上角「<strong>⋮</strong>」選單 → 點選「<strong>安裝應用程式</strong>」或「加到主畫面」。</li>
           <li><strong>Windows / Mac 電腦（Edge / Chrome）</strong>：點選網址列右側的「<strong>安裝圖示（電腦＋向下箭頭）</strong>」即可獨立視窗常駐桌面。</li>
         </ul>

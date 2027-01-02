@@ -1,0 +1,105 @@
+name: Build iOS Unsigned IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "發佈版本號（例如 2.1.0）"
+        required: false
+        default: "2.1.0"
+
+jobs:
+  build-ios-ipa:
+    name: Build ARM64 iOS IPA (Xcode 16)
+    runs-on: macos-15
+
+    steps:
+      - name: 簽出專案原始碼
+        uses: actions/checkout@v4
+
+      - name: 檢查 Xcode 與安裝 XcodeGen
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen --version
+
+      - name: 同步最新 Web 前端資產至 ios-app/WebAssets
+        run: |
+          rm -rf ios-app/WebAssets
+          mkdir -p ios-app/WebAssets/assets
+          cp index.html manifest.webmanifest sw.js ios-app/WebAssets/
+          cp -R css ios-app/WebAssets/
+          cp -R js ios-app/WebAssets/
+          for f in icon.svg app-icon.png apple-touch-icon.png hero-banner.png; do
+            if [ -f "assets/$f" ]; then
+              cp "assets/$f" "ios-app/WebAssets/assets/$f"
+            fi
+          done
+          echo "=== WebAssets 檔案清單 ==="
+          find ios-app/WebAssets -type f | sort
+          test -f ios-app/WebAssets/index.html
+          test -f ios-app/WebAssets/js/app.js
+          test -f ios-app/WebAssets/js/equipment-pose.js
+
+      - name: 使用 XcodeGen 產生 Xcode 專案
+        working-directory: ios-app
+        run: |
+          xcodegen generate
+          ls -la AIFitnessCoach.xcodeproj
+
+      - name: 編譯 iOS ARM64 Release App（無簽章）
+        working-directory: ios-app
+        run: |
+          xcodebuild \
+            -project AIFitnessCoach.xcodeproj \
+            -scheme AIFitnessCoach \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: 打包與驗證未簽章 .ipa 成品
+        env:
+          APP_VERSION: ${{ inputs.version || '2.1.0' }}
+        run: |
+          APP_PATH="ios-app/build/Build/Products/Release-iphoneos/AIFitnessCoach.app"
+          test -d "$APP_PATH"
+          test -f "$APP_PATH/AIFitnessCoach"
+          test -f "$APP_PATH/Info.plist"
+          test -f "$APP_PATH/WebAssets/index.html"
+          test -f "$APP_PATH/WebAssets/js/equipment-pose.js"
+
+          echo "=== 驗證 ARM64 Mach-O 二進位檔 ==="
+          BINARY_INFO="$(file "$APP_PATH/AIFitnessCoach")"
+          echo "$BINARY_INFO"
+          echo "$BINARY_INFO" | grep -q "arm64"
+
+          rm -rf dist
+          mkdir -p dist/Payload
+          cp -R "$APP_PATH" dist/Payload/
+
+          IPA_NAME="AI-Fitness-Coach-v${APP_VERSION}-iOS-unsigned.ipa"
+          (cd dist && zip -qry "$IPA_NAME" Payload)
+
+          echo "=== 驗證 IPA 內容清單 ==="
+          unzip -l "dist/$IPA_NAME" | tee dist/ipa-contents.txt
+          grep -q "Payload/AIFitnessCoach.app/AIFitnessCoach" dist/ipa-contents.txt
+          grep -q "Payload/AIFitnessCoach.app/Info.plist" dist/ipa-contents.txt
+          grep -q "Payload/AIFitnessCoach.app/WebAssets/index.html" dist/ipa-contents.txt
+          grep -q "Payload/AIFitnessCoach.app/WebAssets/js/equipment-pose.js" dist/ipa-contents.txt
+
+          ls -lh "dist/$IPA_NAME"
+          shasum -a 256 "dist/$IPA_NAME"
+
+      - name: 上傳 iOS IPA 建置成品
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-Fitness-Coach-iOS-unsigned-ipa
+          path: dist/AI-Fitness-Coach-v*-iOS-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
