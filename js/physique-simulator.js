@@ -11,6 +11,54 @@ import { INTENSITY_LEVELS, computePrescription } from './prescription-store.js';
 const FALLBACK_TINY_PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
+const REAL_DEMO_PHOTO_CACHE = new Map();
+const REAL_DEMO_PHOTO_PATHS = Object.freeze({
+  baseline: './assets/demo-baseline.jpg',
+  postworkout: './assets/demo-postworkout.jpg'
+});
+
+function loadRealDemoPhotoDataUrl(stage = 'baseline') {
+  const key = stage === 'postworkout' ? 'postworkout' : 'baseline';
+  if (REAL_DEMO_PHOTO_CACHE.has(key)) {
+    return Promise.resolve(REAL_DEMO_PHOTO_CACHE.get(key));
+  }
+  if (typeof Image === 'undefined' || !hasDomCanvas()) {
+    return Promise.resolve(null);
+  }
+  const srcPath = REAL_DEMO_PHOTO_PATHS[key];
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const W = 540;
+        const H = 720;
+        const canvas = createCanvas(W, H);
+        if (!canvas) {
+          resolve(null);
+          return;
+        }
+        const ctx = canvas.getContext('2d');
+        const iw = img.naturalWidth || img.width || W;
+        const ih = img.naturalHeight || img.height || H;
+        const scale = Math.max(W / iw, H / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (W - dw) * 0.5;
+        const dy = (H - dh) * 0.35;
+        ctx.drawImage(img, dx, dy, dw, dh);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+        REAL_DEMO_PHOTO_CACHE.set(key, dataUrl);
+        resolve(dataUrl);
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = srcPath;
+  });
+}
+
 function clamp(val, min, max) {
   return Math.min(max, Math.max(min, val));
 }
@@ -39,11 +87,20 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
 }
 
 /**
- * 繪製高品質運動服正面全身示範人像
+ * 取得真人感寫實全身運動示範人像（優先載入 Nano Banana 2 寫實圖片 ./assets/demo-*.jpg 並轉為 Canvas DataURL 快取，
+ * 僅於無瀏覽器或極端載圖失敗時才降級向量保底）
  * @param {'baseline'|'postworkout'} stage - 'baseline' 訓練前基準體態 | 'postworkout' 訓練後緊實線條體態
- * @returns {string} PNG Data URL
+ * @returns {Promise<string>} Image Data URL
  */
-export function generateDemoPersonDataUrl(stage = 'baseline') {
+export async function generateDemoPersonDataUrl(stage = 'baseline') {
+  const realUrl = await loadRealDemoPhotoDataUrl(stage);
+  if (realUrl) {
+    return realUrl;
+  }
+  return generateFallbackVectorDemoDataUrl(stage);
+}
+
+function generateFallbackVectorDemoDataUrl(stage = 'baseline') {
   const W = 540;
   const H = 720;
   const canvas = createCanvas(W, H);
@@ -785,7 +842,7 @@ export async function simulatePhysiqueOutcome({
   geminiConfig = null
 } = {}) {
   const activePrescription = prescription || computePrescription(profile);
-  const inputPhotoUrl = photoDataUrl || generateDemoPersonDataUrl('baseline');
+  const inputPhotoUrl = photoDataUrl || (await generateDemoPersonDataUrl('baseline'));
 
   const currentWeightKg = Number((Number(profile?.weightKg) || 70).toFixed(1));
   const expectedWeightKg = Number(

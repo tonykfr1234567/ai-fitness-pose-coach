@@ -30,7 +30,7 @@ jobs:
           cp index.html manifest.webmanifest sw.js ios-app/WebAssets/
           cp -R css ios-app/WebAssets/
           cp -R js ios-app/WebAssets/
-          for f in icon.svg app-icon.png apple-touch-icon.png hero-banner.png; do
+          for f in icon.svg app-icon.png apple-touch-icon.png hero-banner.png demo-baseline.jpg demo-postworkout.jpg demo-squat-action.jpg; do
             if [ -f "assets/$f" ]; then
               cp "assets/$f" "ios-app/WebAssets/assets/$f"
             fi
@@ -40,6 +40,10 @@ jobs:
           test -f ios-app/WebAssets/index.html
           test -f ios-app/WebAssets/js/app.js
           test -f ios-app/WebAssets/js/equipment-pose.js
+          test -f ios-app/WebAssets/js/google-sync.js
+          test -f ios-app/WebAssets/assets/demo-baseline.jpg
+          test -f ios-app/WebAssets/assets/demo-postworkout.jpg
+          test -f ios-app/WebAssets/assets/demo-squat-action.jpg
 
       - name: 使用 XcodeGen 產生 Xcode 專案
         working-directory: ios-app
@@ -92,6 +96,10 @@ jobs:
           grep -q "Payload/AIFitnessCoach.app/Info.plist" dist/ipa-contents.txt
           grep -q "Payload/AIFitnessCoach.app/WebAssets/index.html" dist/ipa-contents.txt
           grep -q "Payload/AIFitnessCoach.app/WebAssets/js/equipment-pose.js" dist/ipa-contents.txt
+          grep -q "Payload/AIFitnessCoach.app/WebAssets/js/google-sync.js" dist/ipa-contents.txt
+          grep -q "Payload/AIFitnessCoach.app/WebAssets/assets/demo-baseline.jpg" dist/ipa-contents.txt
+          grep -q "Payload/AIFitnessCoach.app/WebAssets/assets/demo-postworkout.jpg" dist/ipa-contents.txt
+          grep -q "Payload/AIFitnessCoach.app/WebAssets/assets/demo-squat-action.jpg" dist/ipa-contents.txt
 
           ls -lh "dist/$IPA_NAME"
           shasum -a 256 "dist/$IPA_NAME"

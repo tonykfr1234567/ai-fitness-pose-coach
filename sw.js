@@ -10,10 +10,14 @@ const CORE_ASSETS = [
   './js/physique-simulator.js',
   './js/checkin-compare.js',
   './js/equipment-pose.js',
+  './js/google-sync.js',
   './assets/icon.svg',
   './assets/app-icon.png',
   './assets/apple-touch-icon.png',
-  './assets/hero-banner.png'
+  './assets/hero-banner.png',
+  './assets/demo-baseline.jpg',
+  './assets/demo-postworkout.jpg',
+  './assets/demo-squat-action.jpg'
 ];
 
 self.addEventListener('install', (event) => {

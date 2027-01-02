@@ -30,6 +30,12 @@
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" id="btnHeaderSaveGoogle" class="btn btn-outline btn-sm" aria-label="存個人設定檔到 Google 雲端硬碟" title="存個人設定檔到 Google 雲端硬碟">
+          ☁️ <span class="btn-label-hide-xs">存到 Google</span>
+        </button>
+        <button type="button" id="btnHeaderRestoreGoogle" class="btn btn-outline btn-sm" aria-label="從 Google 雲端硬碟還原個人設定" title="從 Google 雲端硬碟還原個人設定">
+          📥 <span class="btn-label-hide-xs">雲端還原</span>
+        </button>
         <button type="button" id="btnInstallPwa" class="btn btn-outline btn-sm" aria-label="安裝或取得 Android APK 與 iOS App">
           📦 <span class="btn-label-hide-xs">雙平台安裝</span>
         </button>
@@ -37,6 +43,7 @@
           ⚙️ <span class="btn-label-hide-xs">AI 引擎設定</span>
         </button>
       </div>
+      <input type="file" id="inputGoogleRestoreFile" accept=".json,application/json" class="sr-only">
     </div>
 
     <nav class="stepper-nav" role="tablist" aria-label="四階段健身訓練與驗收流程">
@@ -102,7 +109,65 @@
         </div>
       </div>
 
-      <div class="panel-intro-banner">
+      <!-- v2.1 極簡 3 秒快速啟動卡（不用先選器材，直接開相機由 AI 自動判斷動作並糾正姿勢） -->
+      <div id="quickStartCard" class="card quick-start-card">
+        <div class="quick-start-head">
+          <div>
+            <span class="quick-badge">⚡ 3 秒極簡開始・不用先選器材！</span>
+            <h2 class="quick-title">填身高體重＋點強度 → 一鍵開相機 AI 自動判斷動作</h2>
+          </div>
+          <span id="quickRxBadge" class="pill-badge pill-emerald">自動配好：4 組 × 10 下</span>
+        </div>
+
+        <div class="quick-body-grid">
+          <div class="quick-hw-row">
+            <div class="field-group">
+              <label for="quickHeightCm">身高（cm）</label>
+              <input type="number" id="quickHeightCm" min="120" max="230" step="1" value="176" inputmode="numeric">
+            </div>
+            <div class="field-group">
+              <label for="quickWeightKg">體重（kg）</label>
+              <input type="number" id="quickWeightKg" min="30" max="220" step="0.1" value="75.0" inputmode="decimal">
+            </div>
+          </div>
+
+          <div class="quick-intensity-block">
+            <span class="quick-sub-label">選擇強度（自動配好標準組數與休息秒數）</span>
+            <div id="quickIntensityPills" class="quick-intensity-pills" role="radiogroup" aria-label="3 秒極簡訓練強度選擇">
+              <button type="button" class="quick-int-pill" data-quick-intensity="light" aria-checked="false">
+                <strong>輕鬆</strong><span>3組×12下</span>
+              </button>
+              <button type="button" class="quick-int-pill" data-quick-intensity="standard" aria-checked="false">
+                <strong>標準</strong><span>4組×10下</span>
+              </button>
+              <button type="button" class="quick-int-pill active" data-quick-intensity="high" aria-checked="true">
+                <strong>高強度</strong><span>4組×10下</span>
+              </button>
+              <button type="button" class="quick-int-pill" data-quick-intensity="extreme" aria-checked="false">
+                <strong>極限</strong><span>5組×6下</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btnQuickStartCamera" class="btn btn-primary btn-lg btn-block btn-mega-camera mt-md">
+          📷 直接開相機・AI 自動判斷動作並開始糾正姿勢
+        </button>
+
+        <div class="quick-sync-row mt-sm">
+          <button type="button" id="btnQuickSaveGoogle" class="btn btn-outline btn-sm">
+            ☁️ 存到 Google
+          </button>
+          <button type="button" id="btnQuickRestoreGoogle" class="btn btn-outline btn-sm">
+            📥 雲端還原
+          </button>
+          <button type="button" id="btnScrollAdvanced" class="btn btn-ghost btn-sm">
+            ⚙️ 進階微調器材／週數 ↓
+          </button>
+        </div>
+      </div>
+
+      <div id="advancedPrescriptionAnchor" class="panel-intro-banner">
         <div class="intro-main">
           <h2>步驟 ①：設定身高、體重、訓練強度與標準組數處方</h2>
           <p>輸入你的基本體態與目標週期，系統會自動換算標準組數、每組次數、建議負重與預期體重變化曲線，也可手動鎖定你要挑戰的組數與次數。</p>
@@ -336,7 +401,65 @@
 
     <!-- ==================== 步驟 ②：拍基準照＆模擬成果 ==================== -->
     <section id="panel-step-2" class="step-panel" role="tabpanel" aria-labelledby="tab-step-2" data-step-panel="2" hidden>
-      <div class="panel-intro-banner">
+      <!-- v2.1 極簡 3 秒快速啟動卡（不用先選器材，直接開相機由 AI 自動判斷動作並糾正姿勢） -->
+      <div id="quickStartCard" class="card quick-start-card">
+        <div class="quick-start-head">
+          <div>
+            <span class="quick-badge">⚡ 3 秒極簡開始・不用先選器材！</span>
+            <h2 class="quick-title">填身高體重＋點強度 → 一鍵開相機 AI 自動判斷動作</h2>
+          </div>
+          <span id="quickRxBadge" class="pill-badge pill-emerald">自動配好：4 組 × 10 下</span>
+        </div>
+
+        <div class="quick-body-grid">
+          <div class="quick-hw-row">
+            <div class="field-group">
+              <label for="quickHeightCm">身高（cm）</label>
+              <input type="number" id="quickHeightCm" min="120" max="230" step="1" value="176" inputmode="numeric">
+            </div>
+            <div class="field-group">
+              <label for="quickWeightKg">體重（kg）</label>
+              <input type="number" id="quickWeightKg" min="30" max="220" step="0.1" value="75.0" inputmode="decimal">
+            </div>
+          </div>
+
+          <div class="quick-intensity-block">
+            <span class="quick-sub-label">選擇強度（自動配好標準組數與休息秒數）</span>
+            <div id="quickIntensityPills" class="quick-intensity-pills" role="radiogroup" aria-label="3 秒極簡訓練強度選擇">
+              <button type="button" class="quick-int-pill" data-quick-intensity="light" aria-checked="false">
+                <strong>輕鬆</strong><span>3組×12下</span>
+              </button>
+              <button type="button" class="quick-int-pill" data-quick-intensity="standard" aria-checked="false">
+                <strong>標準</strong><span>4組×10下</span>
+              </button>
+              <button type="button" class="quick-int-pill active" data-quick-intensity="high" aria-checked="true">
+                <strong>高強度</strong><span>4組×10下</span>
+              </button>
+              <button type="button" class="quick-int-pill" data-quick-intensity="extreme" aria-checked="false">
+                <strong>極限</strong><span>5組×6下</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btnQuickStartCamera" class="btn btn-primary btn-lg btn-block btn-mega-camera mt-md">
+          📷 直接開相機・AI 自動判斷動作並開始糾正姿勢
+        </button>
+
+        <div class="quick-sync-row mt-sm">
+          <button type="button" id="btnQuickSaveGoogle" class="btn btn-outline btn-sm">
+            ☁️ 存到 Google
+          </button>
+          <button type="button" id="btnQuickRestoreGoogle" class="btn btn-outline btn-sm">
+            📥 雲端還原
+          </button>
+          <button type="button" id="btnScrollAdvanced" class="btn btn-ghost btn-sm">
+            ⚙️ 進階微調器材／週數 ↓
+          </button>
+        </div>
+      </div>
+
+      <div id="advancedPrescriptionAnchor" class="panel-intro-banner">
         <div class="intro-main">
           <h2>步驟 ②：拍訓練前基準照 ＆ 一鍵預覽「預期健身成果模擬照」</h2>
           <p id="step2PrescriptionRecap">載入或拍攝你的正面全身／半身基準照，系統將依據步驟 ① 的身高、體重、強度與目標週數，預先模擬達標後的肩背腰腹體態變化，作為後續每次練完拍照比對的基準。</p>
@@ -498,6 +621,9 @@
           </button>
           <button type="button" id="btnStartCamera" class="btn btn-primary">
             📹 開啟真實相機訓練
+          </button>
+          <button type="button" id="btnToggleAutoDetect" class="btn btn-accent btn-sm" aria-pressed="true" title="自動分析 33 點骨架判斷正在練哪個動作">
+            🤖 AI 自動判斷：開
           </button>
           <button type="button" id="btnIdentifyEquipment" class="btn btn-secondary">
             🔍 拍器材自動辨識
@@ -1023,6 +1149,12 @@
             <option value="gemini-2.5-flash-image">gemini-2.5-flash-image（雲端體態影像生成強化）</option>
             <option value="gemini-2.0-flash-exp-image-generation">gemini-2.0-flash-exp-image-generation（相容生圖模型）</option>
           </select>
+        </div>
+
+        <div class="field-group mt-md">
+          <label for="inputGoogleClientId">☁️ 選填 Google OAuth Client ID（用於直接登入 Google 帳號自動存 Drive）</label>
+          <input type="text" id="inputGoogleClientId" placeholder="選填：xxxx.apps.googleusercontent.com（留空仍可 1 秒分享存到 Google 雲端硬碟 App）" autocomplete="off">
+          <span class="field-hint">僅存於你的本機瀏覽器 localStorage；未填時按「☁️ 存到 Google」會自動喚起手機系統分享列直接存入 Google 雲端硬碟。</span>
         </div>
       </div>
       <div class="modal-footer">

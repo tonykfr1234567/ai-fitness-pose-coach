@@ -11,6 +11,14 @@ import { INTENSITY_LEVELS, computePrescription, AppStore } from './prescription-
 import { simulatePhysiqueOutcome, generateDemoPersonDataUrl } from './physique-simulator.js';
 import { evaluatePostWorkoutCheckin, renderWeightTrendChart } from './checkin-compare.js';
 import { EQUIPMENT_CATALOG, MUSCLE_LABELS, identifyEquipmentFromFrame, PoseCoachEngine } from './equipment-pose.js';
+import {
+  getGoogleClientId,
+  saveGoogleClientId,
+  buildSyncPayload,
+  saveProfileToGoogle,
+  restoreProfileFromGoogle,
+  readSyncFileFromInput
+} from './google-sync.js';
 
 /* ==================== 保底常數與工具函式 ==================== */
 
@@ -283,7 +291,10 @@ const state = {
   postStream: null,
   deferredInstallPrompt: null,
   toastTimer: null,
-  iosSpeechUnlocked: false
+  iosSpeechUnlocked: false,
+  autoDetectMode: true,
+  baselineIsUserPhoto: false,
+  idleBgImage: null
 };
 
 /* ==================== iOS WKWebView 原生橋接與語音權限解鎖 ==================== */
@@ -334,15 +345,66 @@ function ensureInlineVideoAttrs(videoEl) {
   videoEl.autoplay = true;
 }
 
+/**
+ * 偵測舊版 IndexedDB 留存的向量漫畫小人示範圖（左上與右上角皆為固定深藍背景 #162033），
+ * 若屬舊版示範圖且非使用者自拍照，自動無痛升級為寫實真人感示範照。
+ */
+function detectLegacyVectorDemoDataUrl(dataUrl) {
+  return new Promise((resolve) => {
+    if (!dataUrl || typeof Image === 'undefined' || !dataUrl.startsWith('data:image/png')) {
+      resolve(false);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        if (img.naturalWidth !== 540 || img.naturalHeight !== 720) {
+          resolve(false);
+          return;
+        }
+        const c = document.createElement('canvas');
+        c.width = 16;
+        c.height = 16;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, 16, 16, 0, 0, 16, 16);
+        const p = ctx.getImageData(2, 2, 1, 1).data;
+        const isLegacyBg = Math.abs(p[0] - 22) <= 3 && Math.abs(p[1] - 32) <= 3 && Math.abs(p[2] - 51) <= 3;
+        resolve(isLegacyBg);
+      } catch {
+        resolve(false);
+      }
+    };
+    img.onerror = () => resolve(false);
+    img.src = dataUrl;
+  });
+}
+
+function preloadIdlePoseBackground() {
+  if (typeof Image === 'undefined' || state.idleBgImage) return;
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    state.idleBgImage = img;
+    if (state.currentStep === 3 && state.poseMode === 'idle') {
+      drawIdlePoseCanvas();
+    }
+  };
+  img.src = './assets/demo-squat-action.jpg';
+}
+
 const els = {};
 
 function cacheElements() {
   const ids = [
-    'headerEngineBadge', 'btnInstallPwa', 'btnOpenAiSettings', 'globalToast',
+    'headerEngineBadge', 'btnHeaderSaveGoogle', 'btnHeaderRestoreGoogle', 'inputGoogleRestoreFile',
+    'btnInstallPwa', 'btnOpenAiSettings', 'globalToast',
     'tab-step-1', 'tab-step-2', 'tab-step-3', 'tab-step-4',
     'panel-step-1', 'panel-step-2', 'panel-step-3', 'panel-step-4',
     'mobileBottomNav',
-    // Step 1 + v2 Hero / Rings / Muscle Map
+    // Step 1 + v2.1 3 秒極簡開始卡 + v2 Hero / Rings / Muscle Map
+    'quickStartCard', 'quickRxBadge', 'quickHeightCm', 'quickWeightKg', 'quickIntensityPills',
+    'btnQuickStartCamera', 'btnQuickSaveGoogle', 'btnQuickRestoreGoogle', 'btnScrollAdvanced',
+    'advancedPrescriptionAnchor',
     'heroQuickExercise', 'heroQuickSetsReps', 'heroQuickWeight', 'btnHeroQuickPose', 'btnHeroApkGuide',
     'ringStep1Sets', 'ringStep1Form', 'ringStep1Goal',
     'ringStep1SetsVal', 'ringStep1FormVal', 'ringStep1GoalVal', 'step1MuscleMap',
@@ -368,7 +430,7 @@ function cacheElements() {
     'btnGoStep3',
     // Step 3
     'poseEquipmentChips', 'poseExerciseSelect',
-    'btnStartDemoPose', 'btnStartCamera', 'btnIdentifyEquipment', 'btnUploadEquipmentImg', 'inputEquipmentFile',
+    'btnStartDemoPose', 'btnStartCamera', 'btnToggleAutoDetect', 'btnIdentifyEquipment', 'btnUploadEquipmentImg', 'inputEquipmentFile',
     'btnSwitchFacing', 'btnToggleVoice', 'btnResetSession', 'btnStopPose',
     'equipmentDetectBanner', 'eqDetectTitle', 'eqConfidencePct', 'eqOtherPct', 'eqDetectReason', 'eqSetupChecklist',
     'liveCoachBanner', 'liveCoachIcon', 'liveCoachText',
@@ -408,7 +470,7 @@ function cacheElements() {
     'btnExportCsv', 'btnExportPdf', 'btnClearAllData',
     // Modals
     'modalAiSettings', 'btnCloseAiSettings', 'inputGeminiApiKey', 'btnToggleKeyVisible',
-    'selectGeminiModel', 'btnClearAiKey', 'btnSaveAiSettings',
+    'selectGeminiModel', 'inputGoogleClientId', 'btnClearAiKey', 'btnSaveAiSettings',
     'modalInstallGuide', 'btnCloseInstallGuide', 'btnConfirmInstallPrompt', 'btnOkInstallGuide'
   ];
 
@@ -740,6 +802,24 @@ function recomputeAndRenderPrescription() {
     els.heroQuickWeight.textContent = `${state.profile.weightKg.toFixed(1)} → ${rx.projectedEndWeightKg.toFixed(1)} kg`;
   }
 
+  // v2.1 3 秒極簡快速啟動卡雙向同步
+  if (els.quickHeightCm && Number(els.quickHeightCm.value) !== state.profile.heightCm) {
+    els.quickHeightCm.value = String(state.profile.heightCm);
+  }
+  if (els.quickWeightKg && Number(els.quickWeightKg.value) !== Number(state.profile.weightKg)) {
+    els.quickWeightKg.value = String(Number(state.profile.weightKg).toFixed(1));
+  }
+  if (els.quickRxBadge) {
+    els.quickRxBadge.textContent = `自動配好：${rx.activeSets} 組 × ${rx.activeReps} 下（休 ${rx.restSeconds}s）`;
+  }
+  if (els.quickIntensityPills) {
+    els.quickIntensityPills.querySelectorAll('.quick-int-pill').forEach((btn) => {
+      const active = btn.getAttribute('data-quick-intensity') === state.profile.intensityId;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+  }
+
   // v2 步驟 ① SVG 活動圓環與互動式目標發力肌群圖同步
   updateStep1ActivityRings(weekSplit.primary);
   renderTargetMuscleMap(els.step1MuscleMap, ex, false);
@@ -1022,8 +1102,9 @@ function refreshStep2Recap() {
     `目前套用處方：身高 ${state.profile.heightCm} cm ／ 體重 ${state.profile.weightKg.toFixed(1)} kg ｜ ${intensity?.label || ''}（標準 ${state.prescription.activeSets} 組 × ${state.prescription.activeReps} 下・${eq.name} ${ex.name}）｜ 模擬目標：${state.prescription.targetWeeks} 週後預期體重 ${state.prescription.projectedEndWeightKg.toFixed(1)} kg。`;
 }
 
-function applyBaselinePhotoPreview(dataUrl, sourceLabel = '標準示範人像') {
+function applyBaselinePhotoPreview(dataUrl, sourceLabel = '寫實示範人像', isUserPhoto = false) {
   state.baselinePhotoDataUrl = dataUrl;
+  state.baselineIsUserPhoto = Boolean(isUserPhoto);
   if (els.imgBaselineThumb) els.imgBaselineThumb.src = dataUrl;
   if (els.imgSimBefore) els.imgSimBefore.src = dataUrl;
   if (els.imgSideBefore) els.imgSideBefore.src = dataUrl;
@@ -1122,6 +1203,8 @@ async function runPhysiqueSimulation() {
       simulatedDataUrl: simResult.simulatedDataUrl,
       annotatedPreviewDataUrl: simResult.annotatedPreviewDataUrl,
       usedMode: simResult.usedMode,
+      isUserPhoto: Boolean(state.baselineIsUserPhoto),
+      photoVersion: 'real-v2.1',
       summaryText: simResult.summaryText,
       metrics: simResult.metrics,
       weightKg: Number(state.profile.weightKg),
@@ -1195,9 +1278,54 @@ function ensurePoseEngine() {
     onFrameUpdate: handlePoseFrameUpdate,
     onRepComplete: handlePoseRepComplete,
     onSetComplete: handlePoseSetComplete,
-    onWorkoutComplete: handlePoseWorkoutComplete
+    onWorkoutComplete: handlePoseWorkoutComplete,
+    onExerciseAutoDetected: handleExerciseAutoDetected
   });
+  state.poseEngine.setAutoDetectMode(state.autoDetectMode);
   return state.poseEngine;
+}
+
+function updateAutoDetectButtonUi() {
+  if (!els.btnToggleAutoDetect) return;
+  els.btnToggleAutoDetect.setAttribute('aria-pressed', state.autoDetectMode ? 'true' : 'false');
+  els.btnToggleAutoDetect.textContent = state.autoDetectMode ? '🤖 AI 自動判斷：開' : '🤖 AI 自動判斷：關';
+  els.btnToggleAutoDetect.classList.toggle('btn-accent', state.autoDetectMode);
+  els.btnToggleAutoDetect.classList.toggle('btn-outline', !state.autoDetectMode);
+}
+
+function handleExerciseAutoDetected(info = {}) {
+  if (!info?.exerciseId) return;
+  const eq = findEquipment(info.equipmentId || state.profile.equipmentId);
+  const ex = findExercise(eq.id, info.exerciseId);
+  state.profile.equipmentId = eq.id;
+  state.profile.exerciseId = ex.id;
+
+  renderEquipmentSelectors();
+  recomputeAndRenderPrescription();
+
+  // 更新步驟 ③ 規則、肌群圖、目標角度帶與器材橫幅（不重置進行中組數）
+  const confPair = toComplementPair(info.confidencePct ?? 88.0);
+  if (els.eqConfidencePct) els.eqConfidencePct.textContent = confPair.primaryText;
+  if (els.eqOtherPct) els.eqOtherPct.textContent = confPair.secondaryText;
+  if (els.eqDetectTitle) {
+    els.eqDetectTitle.textContent = `🤖 AI 自動判斷動作：${eq.name} — ${ex.name}`;
+  }
+  if (els.eqDetectReason) {
+    els.eqDetectReason.textContent = `系統由即時 33 點骨架動作軌跡自動鎖定「${ex.name}」，已同步更新標準角度安全帶與發力肌群圖。`;
+  }
+  if (els.hudJointLabel) els.hudJointLabel.textContent = ex.primaryJointLabel || '主要監測關節角度';
+  if (els.statTargetAngleRange && ex.targetAngles) {
+    const { startDeg, peakDeg, toleranceDeg } = ex.targetAngles;
+    els.statTargetAngleRange.textContent = `起始 ${startDeg}° → 峰值 ${peakDeg}°（容許 ±${toleranceDeg}°）`;
+  }
+  if (els.listFormRules && Array.isArray(ex.formRules)) {
+    els.listFormRules.innerHTML = ex.formRules.map((r) => `<li>${escapeHtml(r)}</li>`).join('');
+  }
+  if (els.listCommonMistakes && Array.isArray(ex.commonMistakes)) {
+    els.listCommonMistakes.innerHTML = ex.commonMistakes.map((m) => `<li>${escapeHtml(m)}</li>`).join('');
+  }
+  renderTargetMuscleMap(els.step3MuscleMap, ex, true);
+  showToast(`🤖 已自動判斷你在練：${ex.name}，開始即時糾正姿勢！`, 4800);
 }
 
 function syncStep3TargetAndRules() {
@@ -1269,60 +1397,58 @@ function drawIdlePoseCanvas() {
   const W = canvas.width || 960;
   const H = canvas.height || 720;
 
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, '#091224');
-  grad.addColorStop(1, '#0f1d35');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
-
-  // 繪製地面格線與器材幾何示意（讓視覺辨識與待命畫面皆有清晰結構）
-  ctx.strokeStyle = 'rgba(34, 211, 238, 0.16)';
-  ctx.lineWidth = 1.5;
-  for (let x = 120; x < W; x += 120) {
-    ctx.beginPath();
-    ctx.moveTo(x, 80);
-    ctx.lineTo(x, H - 80);
-    ctx.stroke();
+  // 優先繪製寫實運動動作暗化背景（./assets/demo-squat-action.jpg），完全汰換陽春線稿
+  if (state.idleBgImage && (state.idleBgImage.naturalWidth || state.idleBgImage.width) > 0) {
+    const iw = state.idleBgImage.naturalWidth || state.idleBgImage.width;
+    const ih = state.idleBgImage.naturalHeight || state.idleBgImage.height;
+    const scale = Math.max(W / iw, H / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    ctx.drawImage(state.idleBgImage, (W - dw) * 0.5, (H - dh) * 0.4, dw, dh);
+    const veil = ctx.createLinearGradient(0, 0, 0, H);
+    veil.addColorStop(0, 'rgba(5, 10, 20, 0.72)');
+    veil.addColorStop(0.5, 'rgba(5, 10, 20, 0.64)');
+    veil.addColorStop(1, 'rgba(5, 10, 20, 0.88)');
+    ctx.fillStyle = veil;
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#091224');
+    grad.addColorStop(1, '#0f1d35');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    preloadIdlePoseBackground();
   }
 
-  // 繪製深蹲架／槓鈴橫桿金屬結構示意線
-  ctx.strokeStyle = '#64748b';
-  ctx.lineWidth = 8;
-  ctx.beginPath();
-  ctx.moveTo(W * 0.24, H * 0.18);
-  ctx.lineTo(W * 0.24, H * 0.82);
-  ctx.moveTo(W * 0.76, H * 0.18);
-  ctx.lineTo(W * 0.76, H * 0.82);
-  ctx.stroke();
-
-  ctx.strokeStyle = '#38bdf8';
-  ctx.lineWidth = 10;
-  ctx.beginPath();
-  ctx.moveTo(W * 0.16, H * 0.36);
-  ctx.lineTo(W * 0.84, H * 0.36);
-  ctx.stroke();
-
-  // 槓片
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(W * 0.18 - 14, H * 0.27, 22, H * 0.18);
-  ctx.fillRect(W * 0.82 - 8, H * 0.27, 22, H * 0.18);
+  // 微妙取景參考框
+  ctx.strokeStyle = 'rgba(34, 211, 238, 0.28)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(24, 24, W - 48, H - 48);
 
   const eq = findEquipment(state.profile.equipmentId);
   const ex = findExercise(state.profile.equipmentId, state.profile.exerciseId);
   const rx = state.prescription || computePrescription(state.profile);
 
-  ctx.fillStyle = '#f8fafc';
-  ctx.textAlign = 'center';
-  ctx.font = '800 30px "Microsoft JhengHei", system-ui, sans-serif';
-  ctx.fillText(`${eq.icon || '🏋️'} ${eq.name} — ${ex.name}`, W / 2, H * 0.52);
-
   ctx.fillStyle = '#34d399';
-  ctx.font = '800 24px "Microsoft JhengHei", system-ui, sans-serif';
-  ctx.fillText(`目標處方：標準 ${rx.activeSets} 組 × 每組 ${rx.activeReps} 下（組間休息 ${rx.restSeconds} 秒）`, W / 2, H * 0.60);
+  ctx.textAlign = 'center';
+  ctx.font = '800 22px "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif';
+  ctx.fillText(
+    state.autoDetectMode ? '🤖 AI 自動判斷動作待命中（不用先選器材，直接開始練！）' : '🎯 手動鎖定動作模式',
+    W / 2,
+    H * 0.40
+  );
 
-  ctx.fillStyle = '#cbd5e1';
-  ctx.font = '600 19px "Microsoft JhengHei", system-ui, sans-serif';
-  ctx.fillText('點選上方「▶️ 啟動互動骨架示範訓練」或「📹 開啟真實相機訓練」即刻開始', W / 2, H * 0.69);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '800 32px "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif';
+  ctx.fillText(`${eq.icon || '🏋️'} ${eq.name} — ${ex.name}`, W / 2, H * 0.50);
+
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = '800 24px "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif';
+  ctx.fillText(`標準處方：${rx.activeSets} 組 × 每組 ${rx.activeReps} 下（組間休息 ${rx.restSeconds} 秒）`, W / 2, H * 0.59);
+
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '600 19px "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif';
+  ctx.fillText('點選上方「📹 開啟真實相機訓練」或「▶️ 啟動互動骨架示範訓練」即刻開始', W / 2, H * 0.69);
 }
 
 async function handleIdentifyEquipment(customImageSource = null) {
@@ -1555,7 +1681,7 @@ function handlePoseWorkoutComplete(summary = {}) {
 
 /* ==================== 步驟 ④：練後強制拍照、體重紀錄與三方比對報告 ==================== */
 
-function prepareStep4View(options = {}) {
+async function prepareStep4View(options = {}) {
   const rx = state.prescription || computePrescription(state.profile);
   const eq = findEquipment(state.profile.equipmentId);
   const ex = findExercise(eq.id, state.profile.exerciseId);
@@ -1564,16 +1690,16 @@ function prepareStep4View(options = {}) {
   const baseUrl =
     state.baselineRecord?.photoDataUrl ||
     state.baselinePhotoDataUrl ||
-    generateDemoPersonDataUrl('baseline');
+    (await generateDemoPersonDataUrl('baseline'));
   if (els.imgGhostOverlay) {
     els.imgGhostOverlay.src = baseUrl;
     els.imgGhostOverlay.classList.toggle('hidden', !els.chkGhostOverlay?.checked);
     els.imgGhostOverlay.style.opacity = String((Number(els.inputGhostOpacity?.value) || 35) / 100);
   }
 
-  // 若尚未載入練後照，預設提供練後示範人像方便一鍵體驗與預覽
+  // 若尚未載入練後照，預設提供真人感寫實練後示範人像方便一鍵體驗與預覽
   if (!state.postPhotoDataUrl) {
-    state.postPhotoDataUrl = generateDemoPersonDataUrl('postworkout');
+    state.postPhotoDataUrl = await generateDemoPersonDataUrl('postworkout');
   }
   if (els.imgPostPreview) {
     els.imgPostPreview.src = state.postPhotoDataUrl;
@@ -1881,6 +2007,156 @@ function bindEvents() {
     });
   }
 
+  // Google 個人設定檔快速儲存／還原邏輯
+  const applyRestoredPayload = async (payload, successMsg) => {
+    state.profile = { ...state.profile, ...payload.profile };
+    state.customSetsLocked = true;
+    if (els.chkLockCustomSetsReps) els.chkLockCustomSetsReps.checked = true;
+
+    if (els.inputHeightCm) els.inputHeightCm.value = String(state.profile.heightCm);
+    if (els.inputWeightKg) els.inputWeightKg.value = String(Number(state.profile.weightKg).toFixed(1));
+    if (els.selectGoalType) els.selectGoalType.value = state.profile.goalType;
+    if (els.selectTargetWeeks) els.selectTargetWeeks.value = String(state.profile.targetWeeks);
+    if (els.selectWeeklyDays) els.selectWeeklyDays.value = String(state.profile.weeklyDays);
+    if (els.inputTargetSets) els.inputTargetSets.value = String(state.profile.sets);
+    if (els.inputTargetReps) els.inputTargetReps.value = String(state.profile.reps);
+
+    await AppStore.saveProfile(state.profile).catch(() => {});
+
+    if (Array.isArray(payload.checkins) && payload.checkins.length > 0) {
+      for (const chk of payload.checkins) {
+        await AppStore.addCheckin(chk).catch(() => {});
+      }
+      state.checkins = (await AppStore.getCheckins().catch(() => [])) || [];
+      if (state.checkins.length > 0) {
+        state.latestCheckinReport = state.checkins[state.checkins.length - 1];
+        renderCheckinReportToDom(state.latestCheckinReport);
+      }
+    }
+
+    renderIntensityCards();
+    renderEquipmentSelectors();
+    recomputeAndRenderPrescription();
+    refreshTrendChartAndHistory();
+    showToast(successMsg || `📥 已還原個人設定檔（${state.profile.heightCm} cm / ${state.profile.weightKg} kg）！`, 4800);
+  };
+
+  const handleSaveToGoogle = async () => {
+    try {
+      const payload = buildSyncPayload({
+        profile: state.profile,
+        checkins: state.checkins,
+        baselineRecord: state.baselineRecord
+      });
+      const res = await saveProfileToGoogle({ payload });
+      if (res?.message) showToast(res.message, 5000);
+    } catch (err) {
+      showToast(`Google 備份提示：${err?.message || '請再試一次'}`);
+    }
+  };
+
+  const handleRestoreFromGoogle = async () => {
+    try {
+      const res = await restoreProfileFromGoogle({ fileInputEl: els.inputGoogleRestoreFile });
+      if (res?.ok && res?.payload) {
+        await applyRestoredPayload(res.payload, res.message);
+      } else if (res?.needsFilePicker && els.inputGoogleRestoreFile) {
+        showToast(`${res.error || 'Google Drive 尚無備份'}，改為開啟檔案選單讓你直接從 Google 雲端硬碟選回 JSON！`, 4500);
+        els.inputGoogleRestoreFile.value = '';
+        els.inputGoogleRestoreFile.click();
+      }
+    } catch (err) {
+      showToast(`還原設定檔失敗：${err?.message || '請確認檔案格式'}`);
+    }
+  };
+
+  els.btnHeaderSaveGoogle?.addEventListener('click', handleSaveToGoogle);
+  els.btnQuickSaveGoogle?.addEventListener('click', handleSaveToGoogle);
+  els.btnHeaderRestoreGoogle?.addEventListener('click', handleRestoreFromGoogle);
+  els.btnQuickRestoreGoogle?.addEventListener('click', handleRestoreFromGoogle);
+
+  els.inputGoogleRestoreFile?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const payload = await readSyncFileFromInput(file);
+      await applyRestoredPayload(
+        payload,
+        `📥 已從檔案還原個人設定與 ${payload.checkins.length} 筆體重紀錄！`
+      );
+    } catch (err) {
+      showToast(`還原設定檔失敗：${err?.message || '請選擇正確的 AI_Fitness_Coach_Profile.json'}`);
+    }
+  });
+
+  // v2.1 3 秒極簡開始卡聯動
+  const onQuickHwChange = () => {
+    const h = Math.min(230, Math.max(120, Number(els.quickHeightCm?.value) || 176));
+    const w = Math.min(220, Math.max(30, Number(els.quickWeightKg?.value) || 75));
+    state.profile.heightCm = h;
+    state.profile.weightKg = w;
+    if (els.inputHeightCm) els.inputHeightCm.value = String(h);
+    if (els.inputWeightKg) els.inputWeightKg.value = String(w);
+    recomputeAndRenderPrescription();
+  };
+  els.quickHeightCm?.addEventListener('input', onQuickHwChange);
+  els.quickHeightCm?.addEventListener('change', onQuickHwChange);
+  els.quickWeightKg?.addEventListener('input', onQuickHwChange);
+  els.quickWeightKg?.addEventListener('change', onQuickHwChange);
+
+  els.quickIntensityPills?.querySelectorAll('.quick-int-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextId = btn.getAttribute('data-quick-intensity');
+      if (!nextId) return;
+      state.profile.intensityId = nextId;
+      state.customSetsLocked = false;
+      if (els.chkLockCustomSetsReps) els.chkLockCustomSetsReps.checked = false;
+      const preview = computePrescription({ ...state.profile, sets: undefined, reps: undefined });
+      state.profile.sets = preview.recommendedSets;
+      state.profile.reps = preview.recommendedReps;
+      if (els.inputTargetSets) els.inputTargetSets.value = String(state.profile.sets);
+      if (els.inputTargetReps) els.inputTargetReps.value = String(state.profile.reps);
+      renderIntensityCards();
+      recomputeAndRenderPrescription();
+    });
+  });
+
+  // 一鍵直接開相機 ＋ 開啟 AI 自動判斷動作 ＋ 解鎖語音教練
+  els.btnQuickStartCamera?.addEventListener('click', async () => {
+    unlockIosSpeechSynthesis();
+    state.autoDetectMode = true;
+    state.voiceEnabled = true;
+    if (els.btnToggleVoice) {
+      els.btnToggleVoice.setAttribute('aria-pressed', 'true');
+      els.btnToggleVoice.textContent = '🔊 語音教練：開';
+    }
+    updateAutoDetectButtonUi();
+    switchStep(3);
+    ensureInlineVideoAttrs(els.poseVideo);
+    const engine = ensurePoseEngine();
+    engine.setAutoDetectMode(true);
+    try {
+      await engine.init();
+      syncStep3TargetAndRules();
+      const res = await engine.startCamera({ facingMode: state.facingMode });
+      state.poseMode = res?.mode || 'camera';
+      if (state.poseMode === 'camera') {
+        showToast('📷 相機已開啟＋🤖 AI 自動判斷已啟動！請直接開始動作，系統會自動識別你在練哪一項並即時糾正姿勢！', 5500);
+      } else {
+        showToast('未偵測到實體相機，已自動改啟動 33 點互動骨架示範訓練！', 4500);
+      }
+    } catch {
+      syncStep3TargetAndRules();
+      await Promise.resolve(engine.startDemoMode(state.profile.exerciseId));
+      state.poseMode = 'demo';
+      showToast('未偵測到可用攝影機，已自動啟動 33 點互動骨架示範訓練！', 4500);
+    }
+  });
+
+  els.btnScrollAdvanced?.addEventListener('click', () => {
+    els.advancedPrescriptionAnchor?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   // v2 英雄首卡快速按鈕
   els.btnHeroQuickPose?.addEventListener('click', () => {
     unlockIosSpeechSynthesis();
@@ -1987,7 +2263,7 @@ function bindEvents() {
     if (!state.baselineStream) return;
     const snapUrl = captureVideoFrameToDataUrl(els.baselineVideo);
     stopBaselineCamera();
-    applyBaselinePhotoPreview(snapUrl, '相機實拍');
+    applyBaselinePhotoPreview(snapUrl, '相機實拍', true);
     showToast('📸 已拍下訓練前基準照！');
   });
 
@@ -2006,7 +2282,7 @@ function bindEvents() {
         if (state.baselineStream) {
           const snapUrl = captureVideoFrameToDataUrl(els.baselineVideo);
           stopBaselineCamera();
-          applyBaselinePhotoPreview(snapUrl, '相機倒數自拍');
+          applyBaselinePhotoPreview(snapUrl, '相機倒數自拍', true);
           showToast('📸 倒數自拍完成，已設為訓練前基準照！');
         }
       }
@@ -2018,7 +2294,7 @@ function bindEvents() {
     const file = e.target.files?.[0];
     if (!file) return;
     const url = await readFileAsDataUrl(file);
-    applyBaselinePhotoPreview(url, '本機照片上傳');
+    applyBaselinePhotoPreview(url, '本機照片上傳', true);
     showToast('📁 已載入你上傳的基準照片！');
   });
 
@@ -2120,6 +2396,20 @@ function bindEvents() {
       await Promise.resolve(engine.startDemoMode(state.profile.exerciseId));
       state.poseMode = 'demo';
     }
+  });
+
+  els.btnToggleAutoDetect?.addEventListener('click', () => {
+    state.autoDetectMode = !state.autoDetectMode;
+    updateAutoDetectButtonUi();
+    state.poseEngine?.setAutoDetectMode(state.autoDetectMode);
+    if (state.currentStep === 3 && state.poseMode === 'idle') {
+      drawIdlePoseCanvas();
+    }
+    showToast(
+      state.autoDetectMode
+        ? '🤖 已開啟 AI 自動判斷動作：開相機直接練就會自動識別並糾正姿勢！'
+        : '🎯 已切為手動鎖定動作模式：只追蹤目前上方選定的單一動作。'
+    );
   });
 
   els.btnSwitchFacing?.addEventListener('click', async () => {
@@ -2283,6 +2573,7 @@ function bindEvents() {
     const cfg = AppStore.getGeminiConfig ? AppStore.getGeminiConfig() : { apiKey: '', model: 'gemini-2.5-flash' };
     if (els.inputGeminiApiKey) els.inputGeminiApiKey.value = cfg.apiKey || '';
     if (els.selectGeminiModel && cfg.model) els.selectGeminiModel.value = cfg.model;
+    if (els.inputGoogleClientId) els.inputGoogleClientId.value = getGoogleClientId();
     document.querySelectorAll('input[name="aiEngineMode"]').forEach((radio) => {
       radio.checked = radio.value === state.engineMode;
     });
@@ -2313,9 +2604,12 @@ function bindEvents() {
       // ignore storage quota errors
     }
     AppStore.saveGeminiConfig({ apiKey: keyVal, model: modelVal });
+    if (els.inputGoogleClientId) {
+      saveGoogleClientId(els.inputGoogleClientId.value || '');
+    }
     updateHeaderEngineBadge();
     els.modalAiSettings?.classList.add('hidden');
-    showToast('💾 已儲存 AI 運算引擎設定（所有資料僅保留於你的本機瀏覽器）。');
+    showToast('💾 已儲存 AI 運算引擎與 Google 同步設定（所有資料僅保留於你的本機瀏覽器）。');
   });
 
   els.btnClearAiKey?.addEventListener('click', () => {
@@ -2668,20 +2962,31 @@ async function initApp() {
   renderEquipmentSelectors();
   recomputeAndRenderPrescription();
 
-  // 載入歷史基準照與打卡紀錄
+  // 載入歷史基準照與打卡紀錄（若舊版 IndexedDB 存的是舊漫畫小人示範圖，自動升級成真人感寫實示範照）
+  preloadIdlePoseBackground();
+  updateAutoDetectButtonUi();
+
   const savedBaseline = await AppStore.getBaseline().catch(() => null);
   state.checkins = (await AppStore.getCheckins().catch(() => [])) || [];
 
-  if (savedBaseline && (savedBaseline.photoDataUrl || savedBaseline.baselinePhotoDataUrl)) {
+  const savedBaseUrl = savedBaseline?.photoDataUrl || savedBaseline?.baselinePhotoDataUrl || '';
+  const isOldCartoonDemo =
+    Boolean(savedBaseline) &&
+    !savedBaseline.isUserPhoto &&
+    savedBaseline.photoVersion !== 'real-v2.1' &&
+    (await detectLegacyVectorDemoDataUrl(savedBaseUrl));
+
+  if (savedBaseline && savedBaseUrl && !isOldCartoonDemo) {
     state.baselineRecord = savedBaseline;
-    applyBaselinePhotoPreview(savedBaseline.photoDataUrl || savedBaseline.baselinePhotoDataUrl, '本機已存基準檔');
+    applyBaselinePhotoPreview(savedBaseUrl, savedBaseline.isUserPhoto ? '本機已存基準照' : '寫實示範人像', Boolean(savedBaseline.isUserPhoto));
     renderSimulationResultToDom(savedBaseline);
   } else {
-    // 預先準備高品質示範人像與預設模擬預覽，確保畫面零空圖
-    const demoBase = await Promise.resolve(generateDemoPersonDataUrl('baseline'));
-    applyBaselinePhotoPreview(demoBase, '標準示範人像');
-    if (els.imgSimAfter) els.imgSimAfter.src = demoBase;
-    if (els.imgSideAfter) els.imgSideAfter.src = demoBase;
+    // 預先載入真人感寫實示範人像（./assets/demo-baseline.jpg），徹底汰換漫畫小人
+    const demoBase = await generateDemoPersonDataUrl('baseline');
+    const demoAfter = await generateDemoPersonDataUrl('postworkout');
+    applyBaselinePhotoPreview(demoBase, '寫實示範人像', false);
+    if (els.imgSimAfter) els.imgSimAfter.src = demoAfter;
+    if (els.imgSideAfter) els.imgSideAfter.src = demoAfter;
     if (els.simNarrativeList) {
       els.simNarrativeList.innerHTML = formatStructuredCaeHtml('', {
         headline: '重點預覽準備就緒：點擊左側「✨ 生成預期健身成果模擬照」即可運算達標後的肩背腰腹雕塑對比',

@@ -1670,6 +1670,243 @@ function buildDepthShortfallMessage(exercise, shortfallDeg) {
 }
 
 /**
+ * 由最近 20～45 幀 33 點骨架（與選填 3D worldLandmarks）萃取的運動軌跡特徵，
+ * 自動識別使用者目前正在執行哪一項標準訓練動作。
+ */
+function extractAutoDetectSample(landmarks, aspectRatio = 4 / 3, worldLandmarks = null) {
+  if (!Array.isArray(landmarks) || landmarks.length < 29) return null;
+
+  const visOk = (idx) => (landmarks[idx]?.visibility ?? 0.9) >= 0.4;
+  if (!visOk(11) && !visOk(12)) return null;
+
+  const use3D = Array.isArray(worldLandmarks) && worldLandmarks.length >= 29;
+  const ang = (a, b, c) =>
+    use3D
+      ? computeJointAngle3DDeg(worldLandmarks[a], worldLandmarks[b], worldLandmarks[c])
+      : computeJointAngleDeg(landmarks[a], landmarks[b], landmarks[c], aspectRatio);
+
+  const lKnee = ang(23, 25, 27);
+  const rKnee = ang(24, 26, 28);
+  const lHip = ang(11, 23, 25);
+  const rHip = ang(12, 24, 26);
+  const lElbow = ang(11, 13, 15);
+  const rElbow = ang(12, 14, 16);
+
+  const kneeDeg = (lKnee + rKnee) * 0.5;
+  const hipDeg = (lHip + rHip) * 0.5;
+  const elbowDeg = (lElbow + rElbow) * 0.5;
+
+  const midShoulder = {
+    x: ((landmarks[11]?.x ?? 0.5) + (landmarks[12]?.x ?? 0.5)) * 0.5,
+    y: ((landmarks[11]?.y ?? 0.3) + (landmarks[12]?.y ?? 0.3)) * 0.5
+  };
+  const midElbow = {
+    x: ((landmarks[13]?.x ?? 0.5) + (landmarks[14]?.x ?? 0.5)) * 0.5,
+    y: ((landmarks[13]?.y ?? 0.45) + (landmarks[14]?.y ?? 0.45)) * 0.5
+  };
+  const midWrist = {
+    x: ((landmarks[15]?.x ?? 0.5) + (landmarks[16]?.x ?? 0.5)) * 0.5,
+    y: ((landmarks[15]?.y ?? 0.55) + (landmarks[16]?.y ?? 0.55)) * 0.5
+  };
+  const midHip = {
+    x: ((landmarks[23]?.x ?? 0.5) + (landmarks[24]?.x ?? 0.5)) * 0.5,
+    y: ((landmarks[23]?.y ?? 0.58) + (landmarks[24]?.y ?? 0.58)) * 0.5
+  };
+  const midKnee = {
+    x: ((landmarks[25]?.x ?? 0.5) + (landmarks[26]?.x ?? 0.5)) * 0.5,
+    y: ((landmarks[25]?.y ?? 0.74) + (landmarks[26]?.y ?? 0.74)) * 0.5
+  };
+  const midAnkle = {
+    x: ((landmarks[27]?.x ?? 0.5) + (landmarks[28]?.x ?? 0.5)) * 0.5,
+    y: ((landmarks[27]?.y ?? 0.88) + (landmarks[28]?.y ?? 0.88)) * 0.5
+  };
+  const noseY = landmarks[0]?.y ?? (midShoulder.y - 0.08);
+
+  const torsoDx = Math.abs((midShoulder.x - midHip.x) * aspectRatio);
+  const torsoDy = Math.abs(midHip.y - midShoulder.y);
+  const torsoHorizRatio = torsoDx / Math.max(0.01, Math.hypot(torsoDx, torsoDy));
+
+  const bodyDx = Math.abs((midShoulder.x - midAnkle.x) * aspectRatio);
+  const bodyDy = Math.abs(midAnkle.y - midShoulder.y);
+  const bodyAngleFromVertDeg = (Math.atan2(bodyDx, Math.max(0.01, bodyDy)) * 180) / Math.PI;
+
+  const shoulderWidth = Math.max(0.04, Math.abs((landmarks[11]?.x ?? 0.4) - (landmarks[12]?.x ?? 0.6)) * aspectRatio);
+  const wristWidth = Math.abs((landmarks[15]?.x ?? 0.4) - (landmarks[16]?.x ?? 0.6)) * aspectRatio;
+  const wristWideRatio = wristWidth / shoulderWidth;
+
+  const wristAboveHead = midWrist.y < noseY - 0.015 ? 1 : 0;
+  const wristNearShoulder = Math.abs(midWrist.y - midShoulder.y) < 0.095 && midWrist.y <= midShoulder.y + 0.06 ? 1 : 0;
+  const wristBelowShoulder = midWrist.y > midShoulder.y + 0.05 ? 1 : 0;
+  const wristAboveShoulder = midWrist.y < midShoulder.y - 0.03 ? 1 : 0;
+  const elbowBelowShoulder = midElbow.y > midShoulder.y + 0.04 ? 1 : 0;
+
+  const upperFlareL = computeJointAngleDeg(landmarks[23], landmarks[11], landmarks[13], aspectRatio);
+  const upperFlareR = computeJointAngleDeg(landmarks[24], landmarks[12], landmarks[14], aspectRatio);
+  const upperArmNearTorso = Math.min(upperFlareL, upperFlareR) < 34 ? 1 : 0;
+
+  return {
+    kneeDeg,
+    hipDeg,
+    elbowDeg,
+    hipY: midHip.y,
+    shoulderY: midShoulder.y,
+    wristY: midWrist.y,
+    kneeHipYDiff: midKnee.y - midHip.y,
+    torsoHorizRatio,
+    bodyAngleFromVertDeg,
+    wristWideRatio,
+    wristAboveHead,
+    wristNearShoulder,
+    wristBelowShoulder,
+    wristAboveShoulder,
+    elbowBelowShoulder,
+    upperArmNearTorso,
+    legsVisible: (visOk(25) || visOk(26)) && (visOk(27) || visOk(28)) ? 1 : 0
+  };
+}
+
+function classifyExerciseFromWindow(samples) {
+  if (!Array.isArray(samples) || samples.length < 20) return null;
+  const n = samples.length;
+  const mean = (fn) => samples.reduce((acc, s) => acc + fn(s), 0) / n;
+  const minOf = (fn) => samples.reduce((m, s) => Math.min(m, fn(s)), Infinity);
+  const maxOf = (fn) => samples.reduce((m, s) => Math.max(m, fn(s)), -Infinity);
+
+  const kneeMin = minOf((s) => s.kneeDeg);
+  const kneeMax = maxOf((s) => s.kneeDeg);
+  const kneeRange = kneeMax - kneeMin;
+
+  const hipMin = minOf((s) => s.hipDeg);
+  const hipMax = maxOf((s) => s.hipDeg);
+  const hipRange = hipMax - hipMin;
+
+  const elbowMin = minOf((s) => s.elbowDeg);
+  const elbowMax = maxOf((s) => s.elbowDeg);
+  const elbowRange = elbowMax - elbowMin;
+
+  const hipYRange = maxOf((s) => s.hipY) - minOf((s) => s.hipY);
+  const wristYRange = maxOf((s) => s.wristY) - minOf((s) => s.wristY);
+  const meanBodyVertDeg = mean((s) => s.bodyAngleFromVertDeg);
+  const meanTorsoHoriz = mean((s) => s.torsoHorizRatio);
+  const meanKneeHipYDiff = mean((s) => s.kneeHipYDiff);
+  const meanWristWide = mean((s) => s.wristWideRatio);
+  const wristAboveHeadRatio = mean((s) => s.wristAboveHead);
+  const wristNearShoulderRatio = mean((s) => s.wristNearShoulder);
+  const wristBelowShoulderRatio = mean((s) => s.wristBelowShoulder);
+  const wristAboveShoulderRatio = mean((s) => s.wristAboveShoulder);
+  const elbowBelowShoulderRatio = mean((s) => s.elbowBelowShoulder);
+  const upperArmNearTorsoRatio = mean((s) => s.upperArmNearTorso);
+  const legsVisibleRatio = mean((s) => s.legsVisible);
+
+  // 若整段視窗完全靜止（幾乎沒有明顯關節位移），不誤判切換
+  const maxJointMotion = Math.max(kneeRange, hipRange, elbowRange);
+  if (maxJointMotion < 14) return null;
+
+  const scores = {
+    push_up: 0,
+    flat_bench_press: 0,
+    barbell_squat: 0,
+    air_squat: 0,
+    romanian_deadlift: 0,
+    dumbbell_press: 0,
+    wide_lat_pulldown: 0,
+    dumbbell_curl: 0,
+    seated_cable_row: 0
+  };
+
+  // 1. 伏地挺身：身體水平或斜撐 + 手腕在肩下方撐地 + 肘關節屈伸
+  if (meanBodyVertDeg > 45 && wristBelowShoulderRatio > 0.55) {
+    scores.push_up += 0.55 + Math.min(0.35, elbowRange / 70) + (meanTorsoHoriz > 0.62 ? 0.15 : 0);
+  }
+
+  // 2. 平板臥推：軀幹水平仰臥 + 手腕在肩上方推舉 + 肘關節屈伸
+  if (meanTorsoHoriz > 0.62 && wristAboveShoulderRatio > 0.55 && elbowRange >= 15) {
+    scores.flat_bench_press += 0.58 + Math.min(0.35, elbowRange / 70);
+  }
+
+  // 3 & 4. 深蹲（槓鈴背深蹲 vs 徒手深蹲）：下肢明顯下蹲、膝角變化大、髖部垂直位移明顯
+  const isSquatting =
+    meanBodyVertDeg < 40 &&
+    legsVisibleRatio > 0.4 &&
+    (kneeRange >= 22 || kneeMin < 130) &&
+    hipYRange >= 0.035;
+  if (isSquatting) {
+    const squatBase = 0.52 + Math.min(0.3, kneeRange / 90) + Math.min(0.15, hipYRange * 1.4);
+    if (wristNearShoulderRatio >= 0.5) {
+      scores.barbell_squat += squatBase + 0.16;
+      scores.air_squat += squatBase * 0.72;
+    } else {
+      scores.air_squat += squatBase + 0.14;
+      scores.barbell_squat += squatBase * 0.72;
+    }
+  }
+
+  // 5. 羅馬尼亞硬舉：站立膝微彎變動小、髖關節前折角度大、雙手下垂貼腿前側
+  if (
+    meanBodyVertDeg < 42 &&
+    hipRange >= 20 &&
+    hipMin < 142 &&
+    kneeRange < Math.max(24, hipRange * 0.58) &&
+    kneeMin > 128 &&
+    wristBelowShoulderRatio > 0.65
+  ) {
+    scores.romanian_deadlift += 0.6 + Math.min(0.32, hipRange / 75);
+  }
+
+  // 6 & 7. 啞鈴肩推 vs 寬握滑輪下拉：直立或坐姿 + 雙腕高舉過頭 + 肘角大範圍屈伸
+  if (meanBodyVertDeg < 35 && kneeRange < 20 && elbowRange >= 18 && wristAboveHeadRatio >= 0.25) {
+    const overheadBase = 0.5 + Math.min(0.3, elbowRange / 80) + wristAboveHeadRatio * 0.18;
+    const isSeatedLike = meanKneeHipYDiff < 0.14;
+    if (meanWristWide > 1.42 && (isSeatedLike || wristYRange > 0.12)) {
+      scores.wide_lat_pulldown += overheadBase + 0.14;
+      scores.dumbbell_press += overheadBase * 0.8;
+    } else {
+      scores.dumbbell_press += overheadBase + 0.14;
+      scores.wide_lat_pulldown += overheadBase * 0.78;
+    }
+  }
+
+  // 8. 啞鈴二頭彎舉：站姿直立 + 上臂貼身 + 手肘低於肩 + 肘角大幅屈伸（且手腕不過頭）
+  if (
+    meanBodyVertDeg < 30 &&
+    kneeRange < 18 &&
+    hipRange < 18 &&
+    elbowRange >= 22 &&
+    wristAboveHeadRatio < 0.18 &&
+    elbowBelowShoulderRatio > 0.55 &&
+    upperArmNearTorsoRatio > 0.55 &&
+    meanKneeHipYDiff >= 0.12
+  ) {
+    scores.dumbbell_curl += 0.58 + Math.min(0.34, elbowRange / 85);
+  }
+
+  // 9. 坐姿水平划船：坐姿膝與髖高度接近 + 肘角水平後拉 + 手腕不過頭
+  if (
+    meanBodyVertDeg < 35 &&
+    kneeRange < 18 &&
+    elbowRange >= 18 &&
+    wristAboveHeadRatio < 0.18 &&
+    meanKneeHipYDiff < 0.14
+  ) {
+    scores.seated_cable_row += 0.56 + Math.min(0.32, elbowRange / 80);
+  }
+
+  const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const [bestId, bestScore] = ranked[0];
+  const secondScore = ranked[1] ? ranked[1][1] : 0;
+  if (bestScore < 0.62 || bestScore - secondScore < 0.06) {
+    return null;
+  }
+
+  const [confidencePct] = toComplementaryPct(Math.min(96.5, 70 + bestScore * 24));
+  return {
+    exerciseId: bestId,
+    confidencePct,
+    score: bestScore
+  };
+}
+
+/**
  * MediaPipe 即時骨架姿勢校正＋標準組數嚴格計數引擎
  */
 export class PoseCoachEngine {
@@ -1680,7 +1917,8 @@ export class PoseCoachEngine {
     onRepComplete = null,
     onSetComplete = null,
     onWorkoutComplete = null,
-    onVoiceCue = null
+    onVoiceCue = null,
+    onExerciseAutoDetected = null
   } = {}) {
     this.videoEl = videoEl;
     this.canvasEl = canvasEl;
@@ -1689,6 +1927,7 @@ export class PoseCoachEngine {
     this.onSetComplete = onSetComplete;
     this.onWorkoutComplete = onWorkoutComplete;
     this.onVoiceCue = onVoiceCue;
+    this.onExerciseAutoDetected = onExerciseAutoDetected;
 
     // 預設訓練目標
     const initial = resolveEquipmentAndExercise('barbell_rack', 'barbell_squat');
@@ -1732,7 +1971,29 @@ export class PoseCoachEngine {
     this._angleHistory = [];
     this._minRepDurationMs = 650; // 最短單次耗時防抖（消弭臨界角連跳假次數）
 
+    // v2.1 即時動作自動識別器狀態（預設開啟：相機啟動後持續分析 20～45 幀自動切換動作與標準規範）
+    this.autoDetectMode = true;
+    this._autoDetectBuffer = [];
+    this._autoDetectTickCount = 0;
+    this._autoDetectStableId = null;
+    this._autoDetectStableHits = 0;
+    this._lastAutoSwitchAtMs = 0;
+    this._lastAutoDetectConfidencePct = 0;
+
     this.resetSession();
+  }
+
+  /**
+   * 開啟或關閉「AI 自動判斷訓練動作」模式（預設開啟）
+   */
+  setAutoDetectMode(enabled = true) {
+    this.autoDetectMode = Boolean(enabled);
+    this._autoDetectBuffer = [];
+    this._autoDetectTickCount = 0;
+    this._autoDetectStableId = null;
+    this._autoDetectStableHits = 0;
+    this._emitFrameState();
+    return this.autoDetectMode;
   }
 
   /**
@@ -1865,6 +2126,10 @@ export class PoseCoachEngine {
     this._repStartedAtMs = 0;
     this.lastLandmarks = null;
     this._lastWorldLandmarks = null;
+    this._autoDetectBuffer = [];
+    this._autoDetectTickCount = 0;
+    this._autoDetectStableId = null;
+    this._autoDetectStableHits = 0;
     this.currentFormScorePct = 95;
     this.currentFormPenaltyPct = 5;
     this.currentSymmetryPct = 97;
@@ -1935,9 +2200,12 @@ export class PoseCoachEngine {
 
       this.mediaStream = stream;
       if (this.videoEl) {
+        this.videoEl.setAttribute?.('playsinline', '');
+        this.videoEl.setAttribute?.('webkit-playsinline', '');
         this.videoEl.srcObject = stream;
         this.videoEl.playsInline = true;
         this.videoEl.muted = true;
+        this.videoEl.autoplay = true;
         await this.videoEl.play();
       }
 
@@ -2150,6 +2418,8 @@ export class PoseCoachEngine {
       avgFormPenaltyPct,
       setCompletionPct,
       setIncompletePct,
+      autoDetectMode: Boolean(this.autoDetectMode),
+      autoDetectConfidencePct: Number(this._lastAutoDetectConfidencePct || 0),
       landmarks: this.lastLandmarks
     };
   }
@@ -2308,6 +2578,11 @@ export class PoseCoachEngine {
         : landmarks;
 
     this.lastLandmarks = filteredLandmarks;
+
+    // 4.5 AI 自動判斷正在訓練的動作（僅於真實相機模式＋autoDetectMode 開啟時持續分析最近 20～45 幀）
+    if (this.mode === 'camera' && this.autoDetectMode) {
+      this._updateAutoDetectExercise(filteredLandmarks, aspect, this._lastWorldLandmarks, nowMs);
+    }
 
     // 5. 評估關節角度（雙側可見度自動擇優＋0.08 遲滯防閃跳＋3D 斜側防透視校正）、對稱度與即時姿勢分數
     const evalResult = evaluatePoseFrame(
@@ -2713,6 +2988,67 @@ export class PoseCoachEngine {
       }
 
       this._speakCue(primaryIssue, true);
+    }
+  }
+
+  /**
+   * 持續分析最近 20～45 幀 33 點骨架特徵，自動鎖定正在執行的動作並切換標準角度與語音提醒
+   */
+  _updateAutoDetectExercise(landmarks, aspect, worldLandmarks, nowMs) {
+    const sample = extractAutoDetectSample(landmarks, aspect, worldLandmarks);
+    if (!sample) return;
+
+    this._autoDetectBuffer.push(sample);
+    if (this._autoDetectBuffer.length > 45) {
+      this._autoDetectBuffer.shift();
+    }
+    this._autoDetectTickCount += 1;
+    if (this._autoDetectBuffer.length < 20 || this._autoDetectTickCount % 6 !== 0) {
+      return;
+    }
+
+    const pred = classifyExerciseFromWindow(this._autoDetectBuffer);
+    if (!pred) {
+      this._autoDetectStableHits = 0;
+      return;
+    }
+
+    this._lastAutoDetectConfidencePct = pred.confidencePct;
+
+    if (pred.exerciseId === this._autoDetectStableId) {
+      this._autoDetectStableHits += 1;
+    } else {
+      this._autoDetectStableId = pred.exerciseId;
+      this._autoDetectStableHits = 1;
+    }
+
+    const cooldownPassed = nowMs - (this._lastAutoSwitchAtMs || 0) >= 4500;
+    if (this._autoDetectStableHits >= 2 && cooldownPassed && pred.exerciseId !== this.exerciseId) {
+      const resolved = resolveEquipmentAndExercise(null, pred.exerciseId);
+      this.equipment = resolved.equipment;
+      this.exercise = resolved.exercise;
+      this.equipmentId = resolved.equipment.id;
+      this.exerciseId = resolved.exercise.id;
+      this._lastAutoSwitchAtMs = nowMs;
+      this._autoDetectStableHits = 0;
+      this._angleHistory = [];
+      this._angleFilter?.reset();
+      this._hasSmoothedAngle = false;
+      this._resetSingleRepTracker();
+
+      const msg = `已自動判斷你在練：${this.exercise.name}，開始即時糾正姿勢！`;
+      this.coachTip = `🤖 ${msg}`;
+      this._speakCue(msg, true);
+
+      if (typeof this.onExerciseAutoDetected === 'function') {
+        this.onExerciseAutoDetected({
+          equipmentId: this.equipmentId,
+          equipmentName: this.equipment.name,
+          exerciseId: this.exerciseId,
+          exerciseName: this.exercise.name,
+          confidencePct: pred.confidencePct
+        });
+      }
     }
   }
 

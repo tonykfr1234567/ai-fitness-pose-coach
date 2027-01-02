@@ -59,7 +59,7 @@ brew install xcodegen
 mkdir -p ios-app/WebAssets/assets
 cp index.html manifest.webmanifest sw.js ios-app/WebAssets/
 cp -R css js ios-app/WebAssets/
-cp assets/icon.svg assets/app-icon.png assets/apple-touch-icon.png assets/hero-banner.png ios-app/WebAssets/assets/
+cp assets/icon.svg assets/app-icon.png assets/apple-touch-icon.png assets/hero-banner.png assets/demo-baseline.jpg assets/demo-postworkout.jpg assets/demo-squat-action.jpg ios-app/WebAssets/assets/
 
 # 3. 產生 Xcode 專案檔並開啟
 cd ios-app
