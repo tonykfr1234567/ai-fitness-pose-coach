@@ -58,6 +58,14 @@
   <img src="assets/hero-banner.png" alt="AI 健身姿勢教練 v2 OLED 暗黑質感英雄主視覺" width="880" />
 </p>
 
+<p align="center">
+  <img src="assets/screenshots/real-demo-03c-wrong-vs-correct.png" alt="相機即時抓錯警示 vs 修正標準深蹲綠燈計次 — AI 生成虛擬示範人物 × 真實 MediaPipe 33 點骨架實測" width="900" />
+</p>
+
+<p align="center">
+  <em><strong>相機即時抓錯與修正實測</strong>（AI 生成虛擬示範人物 × 100% 本機 MediaPipe 33 點骨架＋3D 斜側防透視校正）：左圖抓到蹲太淺（<code>121°</code>）＋低頭過度前傾，立刻亮紅框（<code>60.5%</code>）＋語音糾正且不計次；右圖照提示修正至大腿平行（<code>86°～88°</code>），立即轉翠綠（<code>98.5%</code>）＋有效次數 <code>+1</code>。完整 6 張真人感步驟圖文教學請見：<a href="實操圖文說明書_真人示範版.md"><code>實操圖文說明書_真人示範版.md</code></a>。</em>
+</p>
+
 ```powershell
 # Windows 命令列一鍵檢查環境並啟動本機伺服器（純 Python 3 標準庫，零 pip／npm 套件依賴）
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM_REPO.ps1
@@ -151,13 +159,13 @@ python ./installer/launch_server.py --lan --port 8765
 
 ---
 
-## APP 四步驟編號操作手法圖文教學
+## APP 四步驟編號操作手法圖文教學（AI 虛擬示範人物實操版）
 
-下面 4 步驟都附上**帶編號操作箭頭的實戰手法圖**，照著圖上的 ① → ② → ③ 順序點就絕對不會迷路！
+下面完整展示以 **AI 生成虛擬示範人物**在真實 App 上走完四步驟的**帶編號實操截圖**（含真實 MediaPipe 33 點骨架抓錯與修正實測），完整白話教學與手機架設清單請見 [**《實操圖文說明書_真人示範版.md》**](實操圖文說明書_真人示範版.md)。
 
 ### 步驟 ①：輸入身體數據、檢視發光目標肌群並鎖定標準組數
 
-![步驟一編號操作手法圖：身體數據輸入、組數鎖定與目標肌群檢核](assets/screenshots/guide-op-step1.png)
+![步驟一真人感實操示範圖：身體數據輸入、組數鎖定與目標肌群檢核](assets/screenshots/real-demo-01-setup.png)
 
 1. **填寫基本資料與週期**：輸入身高（cm）、目前體重（kg）、訓練目標（增肌減脂／減脂／增肌）、週期（4／8／12 週）與每週訓練天數（2～6 天）。
 2. **選 4 級強度與今日器材動作**：點選強度卡片與器材後，觀察畫面中的**正／背面互動目標肌群圖**是否亮起你想練的部位（翠綠＝主肌群、青色＝協同穩定肌群）。
@@ -174,7 +182,7 @@ python ./installer/launch_server.py --lan --port 8765
 
 ### 步驟 ②：拍訓練前基準照、離線雕塑並用滑桿預覽預期成果
 
-![步驟二編號操作手法圖：基準照取得、一鍵體態模擬與左右滑桿檢視](assets/screenshots/guide-op-step2.png)
+![步驟二真人感實操示範圖：基準照取得、一鍵體態模擬與左右滑桿檢視](assets/screenshots/real-demo-02-baseline-sim.png)
 
 1. **取得基準全身／半身照**：點「📷 開啟相機倒數自拍」或「📁 上傳本機照片」；如果電腦沒接鏡頭想先試用，直接點 **「🧍 載入標準示範人像」**。
 2. **一鍵生成預期成果模擬照**：點擊 **「✨ 生成預期健身成果模擬照」**，預設走本機 `36×48` 雙線性網格離線雕塑，零花費且照片完全不離開本機。
@@ -189,9 +197,11 @@ python ./installer/launch_server.py --lan --port 8765
 
 ---
 
-### 步驟 ③：拍器材自動辨識、33 點防抖骨架糾正、即時波形與 Tempo 節拍
+### 步驟 ③：真實相機 33 點防抖骨架——錯誤深蹲紅燈警示 vs. 修正標準綠燈計次
 
-![步驟三編號操作手法圖：器材辨識、33 點骨架角度糾正、波形圖與 Tempo 節拍](assets/screenshots/guide-op-step3.png)
+![步驟三A真人感實操示範圖：錯誤深蹲紅框警示、語音提醒修正與未達標不計次](assets/screenshots/real-demo-03a-wrong-posture.png)
+
+![步驟三B真人感實操示範圖：修正為標準深蹲後骨架轉翠綠且有效次數加一](assets/screenshots/real-demo-03b-correct-posture.png)
 
 1. **辨識或切換器材**：把鏡頭對準眼前器材按「🔍 拍器材自動辨識」，或直接點上方 6 大器材快速標籤切換，並依需求開關「🔊 語音教練」。
 2. **開啟真實鏡頭或互動示範**：點「📹 開啟真實相機訓練」並退後 `1.5～2 公尺` 讓頭到腳踝完整入鏡（沒鏡頭可點 **「▶️ 啟動互動骨架示範訓練」**）。
@@ -211,7 +221,7 @@ python ./installer/launch_server.py --lan --port 8765
 
 ### 步驟 ④：開啟 Ghost Overlay 對齊拍照、登錄體重並匯出 PNG／CSV／PDF
 
-![步驟四編號操作手法圖：Ghost Overlay 對齊拍照、體重驗收與 PNG／CSV／PDF 匯出](assets/screenshots/guide-op-step4.png)
+![步驟四真人感實操示範圖：Ghost Overlay 對齊拍照、體重驗收與 PNG／CSV／PDF 匯出](assets/screenshots/real-demo-04-post-checkin.png)
 
 1. **開啟半透明基準對齊框拍照**：讓肩膀與腰線對準第一天基準照的淡淡輪廓（消除站遠站近誤差），拍下今日練後實拍照（或上傳／載入示範照）。
 2. **填入今日練後體重並產出三方報告**：輸入實測體重（kg）按 **「📊 產出三方成效＆體重比對報告」**，系統同步呈現並排三方照、雙折線體重趨勢圖與四組嚴格加總 `100.0%` 的量化進度條。

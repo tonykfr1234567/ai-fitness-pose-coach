@@ -58,6 +58,14 @@
   <img src="assets/hero-banner.png" alt="AI Fitness Pose Coach v2 OLED Hero Banner" width="880" />
 </p>
 
+<p align="center">
+  <img src="assets/screenshots/real-demo-03c-wrong-vs-correct.png" alt="Real-time Camera Posture Error Alert vs. Corrected Standard Rep (+1) — AI-Generated Virtual Demo Subject with MediaPipe 33-Point Skeleton" width="900" />
+</p>
+
+<p align="center">
+  <em><strong>Live Camera Posture Detection Demo</strong> (AI-generated virtual demo subject, 100% on-device MediaPipe 33-point skeleton + 3D oblique-angle calibration): detects shallow hunched squat (<code>121°</code>, <code>60.5%</code> form → red alert + voice cue + invalid rep) vs. corrected parallel squat (<code>86°–88°</code>, <code>98.5%</code> form → emerald green + valid rep <code>+1</code>). Full step-by-step walkthrough: <a href="實操圖文說明書_真人示範版.md"><code>實操圖文說明書_真人示範版.md</code></a>.</em>
+</p>
+
 ```powershell
 # Windows one-command verification & local launch (Python 3 standard library only, zero pip/npm packages)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\INSTALL_FROM_REPO.ps1
@@ -154,11 +162,15 @@ python ./installer/launch_server.py --lan --port 8765
 
 ## Step-by-Step App Operation Guide
 
-Every stage below pairs a **numbered annotated operation guide** (showing exactly where to tap/drag in order) with the **clean v2 OLED production interface**.
+Every stage below showcases a **live end-to-end walkthrough using an AI-generated virtual demo subject** (with real on-device MediaPipe 33-point skeleton detection and `36×48` offline physique sculpting), plus the clean v2 OLED interface. For the full Traditional Chinese illustrated guide, see [**`實操圖文說明書_真人示範版.md`**](實操圖文說明書_真人示範版.md).
+
+### Live Camera Error Detection vs. Corrected Standard Rep (3-Second Visual Comparison)
+
+![Wrong Squat Red Alert vs. Corrected Standard Squat Green Rep +1](assets/screenshots/real-demo-03c-wrong-vs-correct.png)
 
 ### Step 1 — Body Metrics, 4-Tier Intensity, Target Muscles & Locked Sets
 
-![Step 1 Annotated Operation Guide](assets/screenshots/guide-op-step1.png)
+![Step 1 Real Demo Operation Guide](assets/screenshots/real-demo-01-setup.png)
 
 1. **Enter Body Metrics & Cycle**: Fill in height (`cm`), current weight (`kg`), goal (`Recomposition / Cut / Bulk`), cycle (`4 / 8 / 12` weeks), and weekly training days (`2–6`).
 2. **Pick Intensity & Equipment**: Select one of the 4 RPE/1RM intensity cards and choose today's equipment/exercise; the **Interactive Target Muscle Map SVG** immediately illuminates primary (emerald) and secondary (cyan) muscles.
@@ -175,7 +187,7 @@ Every stage below pairs a **numbered annotated operation guide** (showing exactl
 
 ### Step 2 — Baseline Photo & Before/After Physique Simulation Slider
 
-![Step 2 Annotated Operation Guide](assets/screenshots/guide-op-step2.png)
+![Step 2 Real Demo Baseline & Offline Physique Simulation](assets/screenshots/real-demo-02-baseline-sim.png)
 
 1. **Capture or Load Baseline Photo**: Tap **Camera Self-Timer**, **Upload Photo**, or **Load Demo Portrait** (works even on desktops without a webcam).
 2. **Generate Offline Physique Preview**: Tap **Generate Simulated Result** to run the local `36×48` bilinear mesh engine (`0` upload, `0` quota cost) — or switch to optional Gemini API mode in top-right Settings.
@@ -190,9 +202,11 @@ Every stage below pairs a **numbered annotated operation guide** (showing exactl
 
 ---
 
-### Step 3 — Equipment Recognition, 33-Point One-Euro Skeleton Coaching & Live Sparkline
+### Step 3 — Live Camera 33-Point Skeleton: Wrong Form Alert vs. Corrected Standard Rep
 
-![Step 3 Annotated Operation Guide](assets/screenshots/guide-op-step3.png)
+![Step 3A Wrong Squat Red Alert & Invalid Rep Gate](assets/screenshots/real-demo-03a-wrong-posture.png)
+
+![Step 3B Corrected Standard Squat Green Light & Valid Rep +1](assets/screenshots/real-demo-03b-correct-posture.png)
 
 1. **Identify Equipment**: Point your camera at the machine/weights and tap **Scan Equipment**, or select any of the 6 equipment chips manually; toggle **Voice Coach** on/off anytime.
 2. **Start Live Camera or Demo Skeleton**: Tap **Start Real Camera Coaching** (stand `1.5–2 m` away with full body visible) or **Start Interactive Skeleton Demo** to preview live biomechanical tracking.
@@ -209,7 +223,7 @@ Every stage below pairs a **numbered annotated operation guide** (showing exactl
 
 ### Step 4 — Ghost Overlay Post-Workout Photo, Weight Log & PNG/CSV/PDF Export
 
-![Step 4 Annotated Operation Guide](assets/screenshots/guide-op-step4.png)
+![Step 4 Real Demo Ghost Overlay & 3-Way Verification](assets/screenshots/real-demo-04-post-checkin.png)
 
 1. **Align with Ghost Overlay**: Enable the translucent **Ghost Overlay** from your day-1 baseline photo so your shoulders and camera distance match every single session, then capture or upload today's post-workout photo.
 2. **Log Weight & Generate 3-Way Verification**: Enter today's post-workout weight (`kg`) and tap **Generate 3-Way & Weight Report**. All complementary metrics (`Goal Progress + Remaining`, `Silhouette Match + Gap`, `Sets Done + Remaining`, `Valid Form + Needs Fix`) are locked to sum strictly to `100.0%`.
